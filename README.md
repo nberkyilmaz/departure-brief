@@ -186,3 +186,7 @@ the map itself:
 - NOAA/NCEI World Magnetic Model (WMM2025) — magnetic variation anywhere, for the date flown (public domain)
 
 Requests carry a real `User-Agent`, and nothing fetched is committed.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data isn't mine to license: each source above keeps its own terms.
