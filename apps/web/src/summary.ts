@@ -325,10 +325,10 @@ export function alongTheWay(stored: StoredBriefing): AlongLeg[] {
 
 /* ----------------------------------------------------------- worth a look */
 
-export type Topic = 'wind' | 'runway' | 'cloud' | 'visibility' | 'weather' | 'unread' | 'hazard' | 'daylight' | 'cruise' | 'observation' | 'fuel' | 'other';
+export type Topic = 'wind' | 'runway' | 'cloud' | 'visibility' | 'weather' | 'unread' | 'hazard' | 'daylight' | 'cruise' | 'observation' | 'fuel' | 'papers' | 'other';
 
 /** The order lines are read in, among those that ask for the same attention at the same field. */
-const TOPICS: readonly Topic[] = ['weather', 'unread', 'wind', 'runway', 'cloud', 'visibility', 'hazard', 'daylight', 'cruise', 'observation', 'fuel', 'other'];
+const TOPICS: readonly Topic[] = ['weather', 'unread', 'wind', 'runway', 'cloud', 'visibility', 'hazard', 'daylight', 'cruise', 'observation', 'fuel', 'papers', 'other'];
 
 const TOPIC_OF: Readonly<Record<string, Topic>> = {
   'wind.surface': 'wind',
@@ -366,10 +366,11 @@ export const TOPIC_LABEL: Readonly<Record<Topic, string>> = {
   cruise: 'At cruise',
   observation: 'Observation',
   fuel: 'Fuel',
+  papers: 'Papers',
   other: 'Other',
 };
 
-export const topicOf = (rule: string): Topic => TOPIC_OF[rule] ?? (rule.startsWith('hazard.') ? 'hazard' : 'other');
+export const topicOf = (rule: string): Topic => TOPIC_OF[rule] ?? (rule.startsWith('hazard.') ? 'hazard' : rule.startsWith('papers.') ? 'papers' : 'other');
 
 /** A forecast that does not cover the time is said on the card and under what the briefing could not see; not twice more here. */
 const SAID_ELSEWHERE: ReadonlySet<string> = new Set(['forecast.coverage', 'forecast.borrowed']);
@@ -471,6 +472,11 @@ function headline(topic: Topic, fs: readonly Finding[], all: readonly Finding[])
       return visibilityHeadline(fs);
     case 'weather':
       return capital([...new Set(fs.map(weatherWords))].join('; '));
+    case 'papers': {
+      // The end date is what is read here; how it was worked out is behind the line, and one alone has room for by how long.
+      const said = fs.map((f) => f.summary.replace(/((?:before|after) this flight).*$/, '$1'));
+      return capital((said.length > 1 ? said.map((t) => t.replace(/(ran out on [^,]+),.*$/, '$1')) : said).join('; '));
+    }
     default: {
       const worst = fs.find((f) => f.attention === 'alert') ?? fs[0]!;
       return capital(worst.summary);

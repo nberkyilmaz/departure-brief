@@ -123,7 +123,12 @@ function Gaps({ stored }: { stored: StoredBriefing }) {
     .filter((leg) => leg.stations.length === 0 && leg.distanceNm > QUIET_LEG_NM)
     .map((leg) => `${leg.from} → ${leg.to}: nothing reports within ${CORRIDOR_NM} nm of the track, so the weather between the two ends was not read`);
 
-  const items = [...missing, ...unread, ...noWind, ...fetchErrors, ...notamNotes];
+  // Not shown a single date, it has nothing to say about them; shown some, the findings name the rest.
+  const papers = all.some((p) => p.findings.some((f) => f.rule.startsWith('papers.')))
+    ? []
+    : ['Your medical, how recently you have flown, and when the aircraft was last inspected: no dates were given, so none were checked. They go in under Minimums'];
+
+  const items = [...missing, ...unread, ...noWind, ...fetchErrors, ...notamNotes, ...papers];
   if (items.length === 0) return null;
   return (
     <div className="gaps" role="note">

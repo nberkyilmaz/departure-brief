@@ -1,5 +1,5 @@
 {
-  "sha256": "b2214fb91ba5ce27c01ed4616f4075a3acdc89c11aa491a66fa69e55311355a0",
+  "sha256": "938901e740b4d65c48a098cf8577197ac8ffaa881143a6fe59b39c1b70f6aaa4",
   "flightKey": "2c8115094cbf5965b4acc3bb0482ba82f940c10935f36d80648410ed0541d0a8",
   "asOf": "2026-09-19T00:52:00.000Z",
   "createdAt": "2026-09-19T00:52:00.000Z",
@@ -49,7 +49,7 @@
     },
     "asOf": "2026-09-19T00:52:00.000Z",
     "versions": {
-      "rules": 14,
+      "rules": 15,
       "metarDecoder": 2,
       "tafDecoder": 1,
       "notamDecoder": 1,
@@ -1467,7 +1467,7 @@
       ]
     },
     "briefing": {
-      "rulesVersion": 14,
+      "rulesVersion": 15,
       "profile": {
         "name": "default",
         "version": 1

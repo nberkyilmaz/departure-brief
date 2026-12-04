@@ -41,6 +41,7 @@ official briefing.
 | **Weight and balance** | Read out of a scanned handbook, every figure checked against the ink before it is used. |
 | **Forecast verification** | Did the TAF turn out to be right, and which way was it wrong. |
 | **Winds and temperatures aloft** | Canada's from NAV CANADA at all ninety-seven aerodromes it publishes them for, interpolated to the altitude flown; the temperature at cruise as the first question about icing. The United States has had no official winds aloft forecast since NOAA discontinued its FB bulletin on 3 November 2026, so a US field reads the nearest balloon within 200 nm instead, labelled as measured with the station and its age. |
+| **Dates** | The pilot's medical, recurrent training and recent landings, and the aircraft's annual, altimeter, transponder and ELT, each with when it runs out by the Canadian rules, for the day of the flight. Typed in, kept in the browser, and listed as not checked when not given. |
 | **Daylight** | Last light on arrival and how much of it is left, from the same solar arithmetic the night rules use. |
 | **Nav log** | The wind triangle leg by leg, true and magnetic, with a blank and a reason wherever a number cannot be had. Fuel from the handbook's cruise and climb tables at the power setting chosen, every figure cited to its page. |
 | **Magnetic variation** | NOAA's World Magnetic Model, checked against all hundred of its published test values, so a Canadian field gets a magnetic heading as readily as an American one. |
@@ -179,14 +180,28 @@ machinery reads:
   gets the tailwind and grass notes and then the pilot's own margin,
   against its length; the field is fine when one end fits within the
   crosswind limit, and each end that does not says why.
-- **Airworthiness dates**: annual, transponder, ELT, pitot-static. A flight
-  can be legal on weather and illegal on paperwork.
+- **Airworthiness dates** — done for Canada. Annual, altimeter, transponder,
+  ELT tests and battery, by Standard 625: typed in as the day each was done,
+  and a finding that says when it runs out and how that was worked out.
 
 ### 6. Pilot currency
 
-Medical, flight review, ninety-day passenger currency, night currency. The
-same shape as personal minimums, and the same treatment: a finding with a
-date and a citation, never a silent pass.
+Done for Canada: the medical (CARs 404.04), recurrent training, and the five
+takeoffs and landings for carrying passengers by day and by night (401.05).
+The same shape as personal minimums, and the same treatment: a finding with
+a date and a citation, never a silent pass. What was not given is listed as
+not checked.
+
+Left for later, on purpose:
+
+- **The American rules**: ninety-day currency, the flight review, the US
+  medical and the annual. 14 CFR 91.409 is amended by a rule published on
+  10 November 2026 (91 FR 72405) whose text I haven't read yet, and a date
+  worked out from the old wording would look exactly like a right one.
+- **Five years without flying** (CARs 401.05(1)), and the shorter medical
+  for hire or reward.
+- **Hours-based inspections** and airworthiness directives, which need the
+  aircraft's times and not only its dates.
 
 ### 7. Then the blocked ones
 

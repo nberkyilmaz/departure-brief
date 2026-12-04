@@ -44,6 +44,11 @@ and shows its working.
   fuel reserve (CARs 602.88), hazard areas crossing the route, the
   temperature at cruise, and the handbook's takeoff and landing distance
   against every runway, with your own margin on top.
+- **Keeps the dates**: give it your medical, your recurrent training, your
+  last five landings and when the aircraft was inspected and tested, and it
+  works out when each runs out by the Canadian rules (CARs 401.05 and
+  404.04, Standard 625) and says so for the day of the flight. A date you
+  didn't give is listed as not checked.
 - **Works the nav log**: the wind triangle leg by leg, from upper winds
   interpolated to the cruising altitude, and the fuel the way the
   handbook's own sample problem does it: the start and taxi allowance, the

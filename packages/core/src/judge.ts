@@ -23,6 +23,7 @@ export * from './domain/geo.js';
 export * from './domain/airport.js';
 export * from './domain/flight.js';
 export * from './domain/profile.js';
+export * from './domain/papers.js';
 export * from './domain/sun.js';
 export * from './domain/soundings.js';
 export * from './decode/index.js';

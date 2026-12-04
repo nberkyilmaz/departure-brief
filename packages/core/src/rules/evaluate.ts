@@ -1,5 +1,6 @@
 import { EMPTY_CONDITIONS, type Conditions } from '../decode/conditions.js';
 import { ceilingOf, flightCategory, flightCategoryOf, visibilityStatuteMiles, type DecodedMetar } from '../decode/metar/index.js';
+import { localDay } from '../domain/papers.js';
 import type { AircraftLimits, PilotProfile } from '../domain/profile.js';
 import { isNight } from '../domain/sun.js';
 import { toZulu } from '../domain/time.js';
@@ -12,6 +13,7 @@ import { checkCeiling, checkConditions, checkNight, checkVisibility, checkWeathe
 import { checkDaylight } from './daylight.js';
 import { checkHazards, type TripLeg } from './hazards.js';
 import { ageText, checkObservation } from './observation.js';
+import { checkAircraftPapers, checkPilotPapers } from './papers.js';
 import { checkRunway, noRunwayHandbook } from './runway.js';
 import { checkUnread } from './unread.js';
 import { checkWindAloft } from './windAloft.js';
@@ -288,6 +290,26 @@ function evaluateEnroute(s: EnrouteStation, flight: ResolvedFlight, profile: Pil
 }
 
 /**
+ * The pilot's and the aircraft's dates, for the last day the flight touches
+ * and with night anywhere along it counting as night. Nothing when nothing
+ * was given: the page says what it was not shown.
+ */
+function papersFindings(flight: ResolvedFlight, profile: PilotProfile, aircraft: AircraftLimits | null): Finding[] {
+  const first = flight.points[0];
+  const last = flight.points[flight.points.length - 1];
+  if (!first || !last || (!profile.papers && !aircraft?.papers)) return [];
+  const days = [first, last].map((p) => localDay(p.point.waypoint.position, p.point.eta)).sort();
+  const ctx = {
+    waypoint: first.point.waypoint.id,
+    at: first.point.eta,
+    day: days[1]!,
+    night: flight.points.some((p) => isNight(p.point.waypoint.position, p.point.eta)),
+    passengers: flight.plan.passengers === true,
+  };
+  return [...(profile.papers ? checkPilotPapers(ctx, profile.papers) : []), ...(aircraft?.papers ? checkAircraftPapers(ctx, aircraft.papers) : [])];
+}
+
+/**
  * Judge a resolved flight against a profile. Pure and deterministic: the
  * same inputs always give the same briefing, and every finding carries the
  * report text and span it came from.
@@ -300,6 +322,7 @@ export function evaluateFlight(flight: ResolvedFlight, profile: PilotProfile, ai
   const last = flight.points.length - 1;
   const useAt = (i: number): RunwayUse | null => (i === 0 ? { what: 'takeoff', handbook } : i === last ? { what: 'landing', handbook } : null);
   const points = flight.points.map((p, i) => evaluatePoint(p, flight, profile, aircraft, i > 0 ? (flight.points[i - 1] ?? null) : null, useAt(i)));
+  const papers = papersFindings(flight, profile, aircraft);
   const alternate = flight.alternate
     ? evaluatePoint(flight.alternate, flight, profile, aircraft, flight.points[flight.points.length - 1] ?? null, { what: 'landing', handbook })
     : null;
@@ -308,7 +331,8 @@ export function evaluateFlight(flight: ResolvedFlight, profile: PilotProfile, ai
     profile: { name: profile.name, version: profile.version },
     aircraft: aircraft?.type ?? null,
     asOf: flight.asOf.toISOString(),
-    points,
+    // The papers are the flight's and not a field's; they are read where it starts, which is where they have to be in order.
+    points: points.map((p, i) => (i === 0 ? { ...p, findings: [...p.findings, ...papers] } : p)),
     alternate,
     enroute: flight.enroute.map((s) => evaluateEnroute(s, flight, profile, aircraft)),
   };

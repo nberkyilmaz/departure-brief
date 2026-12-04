@@ -150,7 +150,31 @@ what the note says, worked on the gust. The margin on top is the pilot's,
 set with their minimums, and crossing it is an alert the same way a
 crosswind over their limit is.
 
-## 8. Testing
+## 8. Dates
+
+A flight can be legal on weather and illegal on paperwork: a medical that
+ran out last month, an annual that ran out yesterday. No service publishes
+those, so the pilot types them in, and they stay in the browser with the
+minimums.
+
+The form asks when a thing was *done*, because that is what a logbook shows,
+and works out when it ends, because that is what people get wrong. A medical
+counts from the first of the month after the exam, so it ends with a month.
+An annual ends with its twelfth month. An altimeter calibration ends on the
+day. Five takeoffs and landings in six months last until six months after
+the oldest of the five, so that one date is all it needs, and a flight that
+is in the dark anywhere counts only the ones flown at night.
+
+Something that has run out is an alert. Two are less than that: the altimeter
+calibration, which VFR flight needs only in some airspace, and the five
+landings when nobody is carried. The day is the one where the aeroplane is,
+since an evening takeoff in Ontario is already tomorrow in Zulu.
+
+Only the Canadian rules are here. The American ones are left out until I
+can read the current text of 14 CFR 91.409, which a rule published in
+November 2026 amends.
+
+## 9. Testing
 
 Every upstream client is tested against responses recorded from the real
 services, and no fixture is invented. If no real response exists — FAA

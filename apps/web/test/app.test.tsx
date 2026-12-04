@@ -307,7 +307,7 @@ describe('moving around it', () => {
     }
     // A count of what is waiting, never a word about whether to go.
     expect(chip!.textContent).toMatch(/^\d+ to look at$/);
-    expect(chip!.textContent).not.toMatch(/GO|NO-GO|MARGINAL/);
+    expect(chip!.textContent).not.toMatch(/\bGO\b|NO-GO|MARGINAL/);
     expect(chip!.getAttribute('href')).toBe('#/brief');
 
     window.location.hash = chip!.getAttribute('href')!;
@@ -333,6 +333,27 @@ describe('moving around it', () => {
     expect(await screen.findByRole('heading', { level: 2, name: /Your minimums/i })).toBeTruthy();
     expect(screen.getByLabelText(/Ceiling \(ft AGL\)/i)).toBeTruthy();
     expect(screen.getByLabelText(/Cruise fuel burn/i)).toBeTruthy();
+  });
+
+  it('says the dates were not checked until they are given, and then what ran out', async () => {
+    render(<App />);
+    await briefed();
+    const gaps = () => document.querySelector('.gaps')?.textContent ?? '';
+    expect(gaps()).toMatch(/no dates were given, so none were checked/);
+
+    window.location.hash = '#/minimums';
+    fireEvent.change(await screen.findByLabelText(/^Medical exam/i), { target: { value: '2020-03-09' } });
+    // The arithmetic is shown as it is typed: sixty months from the month after.
+    expect(await screen.findByText('ran out on 31 Mar 2025')).toBeTruthy();
+
+    window.location.hash = '#/brief';
+    expect(await screen.findByText(/^Your medical ran out on 31 Mar 2025, \d+ days before this flight$/, undefined, { timeout: 10_000 })).toBeTruthy();
+    expect(gaps()).not.toMatch(/no dates were given/);
+
+    window.location.hash = '#/minimums';
+    fireEvent.change(await screen.findByLabelText(/^Medical exam/i), { target: { value: '' } });
+    window.location.hash = '#/brief';
+    await waitFor(() => expect(gaps()).toMatch(/no dates were given/), { timeout: 10_000 });
   });
 
   it('opens on the weather: every reporting station on a map, counted by category', async () => {

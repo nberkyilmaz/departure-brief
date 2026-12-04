@@ -45,6 +45,12 @@ export interface FlightPlan {
      */
     readonly rpm?: number;
   };
+  /**
+   * Whether anyone is carried besides the crew, which is what asks for five
+   * recent takeoffs and landings. Absent rather than false when there is
+   * nobody, so a plan written before it was asked is still the same flight.
+   */
+  readonly passengers?: true;
   /** Airspace class by waypoint id, when the pilot supplies it. */
   readonly airspace: Readonly<Record<string, AirspaceClass>> | null;
   /** Paths of the profile and aircraft files, relative to the plan, when given. */
@@ -113,6 +119,7 @@ export function parseFlightPlan(input: unknown): FlightPlan {
     departureTime: new Date(departureTime).toISOString(),
     cruise: { tas: c['tas'] as Knots, altitude: c['altitude'] as FeetMsl, ...(typeof rpm === 'number' ? { rpm } : {}) },
     fuelAboardGal: typeof fuel === 'number' ? fuel : null,
+    ...(o['passengers'] === true ? { passengers: true as const } : {}),
     airspace,
     profile: path('profile'),
     aircraft: path('aircraft'),

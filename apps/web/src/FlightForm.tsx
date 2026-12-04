@@ -188,7 +188,7 @@ export function FlightForm({
       </label>
 
       <details className="plan-more">
-        <summary>Alternate, route, speed, altitude, power and fuel</summary>
+        <summary>Alternate, route, speed, altitude, power, fuel and passengers</summary>
         <div className="grid">
           <AerodromeField
             label="Alternate"
@@ -267,6 +267,10 @@ export function FlightForm({
             <span className="field-note-line">
               <span className="field-note">US gallons at departure — checked against the VFR reserve, CARs 602.88 or FAR 91.151</span>
             </span>
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={plan.passengers === true} onChange={(e) => set({ passengers: e.target.checked })} />
+            Carrying passengers
           </label>
         </div>
 

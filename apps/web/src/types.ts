@@ -90,6 +90,8 @@ export interface FlightPlanInput {
   cruise: { tas: number; altitude: number; rpm?: number };
   /** US gallons in the tanks at departure, as the pilot states it; null when not given. */
   fuelAboardGal?: number | null;
+  /** Anyone carried besides the crew, which asks for five recent takeoffs and landings. */
+  passengers?: boolean;
   airspace: Record<string, AirspaceClass> | null;
 }
 
@@ -120,6 +122,27 @@ export interface ProfileInput {
   nightAllowed: boolean;
   /** Added to the handbook's takeoff and landing distances, in percent. */
   runwayMarginPercent: number;
+  papers?: PilotPapersInput;
+}
+
+/** Days as `YYYY-MM-DD`, or empty. Each is when something was done. */
+export interface PilotPapersInput {
+  holds: 'student-permit' | 'recreational-permit' | 'licence';
+  medicalExam: string;
+  fortyOrOver: boolean;
+  recurrentTraining: string;
+  fifthLanding: string;
+  fifthNightLanding: string;
+}
+
+export interface AircraftPapersInput {
+  annual: string;
+  altimeter: string;
+  transponder: string;
+  eltOperational: string;
+  eltPerformance: string;
+  /** The one that is a day it runs out: what is printed on the battery. */
+  eltBattery: string;
 }
 
 export interface AircraftInput {
@@ -127,6 +150,7 @@ export interface AircraftInput {
   demonstratedCrosswindKt: number | null;
   /** Cruise burn, US gallons an hour. Null until somebody supplies it. */
   cruiseFuelGph: number | null;
+  papers?: AircraftPapersInput;
 }
 
 export type NotamRank = 'critical' | 'advisory' | 'unverified' | 'not-assessed' | 'irrelevant' | 'out-of-scope';

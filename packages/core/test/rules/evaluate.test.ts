@@ -73,11 +73,30 @@ describe('profile and aircraft parsing', () => {
 });
 
 describe('evaluateFlight', () => {
+  it('reads the papers once, where the flight starts, and says nothing of them when none were given', async () => {
+    const resolved = await resolveFlight(await seededStore(), plan, new Date('2026-09-07T12:30:00Z'));
+    const papers = (b: ReturnType<typeof evaluateFlight>) => b.points.map((p) => p.findings.filter((f) => f.rule.startsWith('papers.')).map((f) => [f.rule, f.attention]));
+    expect(papers(evaluateFlight(resolved, profile, aircraft)).flat()).toEqual([]);
+
+    const mine = parsePilotProfile({ ceilingAglFt: 2500, visibilitySm: 5, crosswindKt: 15, papers: { medicalExam: '2021-08-12', recurrentTraining: '2025-03-01' } });
+    const ship = parseAircraftLimits({ type: 'C172', papers: { annual: '2026-01-05', altimeter: '2026-01-05', transponder: '2026-01-05', eltOperational: '2026-01-05', eltBattery: '2028-01-01' } });
+    const [first, ...rest] = papers(evaluateFlight(resolved, mine, ship));
+    expect(first).toEqual([
+      ['papers.medical', 'alert'],
+      ['papers.recurrent', 'routine'],
+      ['papers.annual', 'routine'],
+      ['papers.altimeter', 'routine'],
+      ['papers.transponder', 'routine'],
+      ['papers.elt', 'routine'],
+      ['papers.eltBattery', 'routine'],
+    ]);
+    expect(rest.flat()).toEqual([]);
+  });
   it('gives a verdict per point with cited findings, and never a verdict without findings', async () => {
     const store = await seededStore();
     const resolved = await resolveFlight(store, plan, new Date('2026-09-07T12:30:00Z'));
     const b = evaluateFlight(resolved, profile, aircraft);
-    expect(b.rulesVersion).toBe(14);
+    expect(b.rulesVersion).toBe(15);
     expect(b.profile).toEqual({ name: 'default', version: 1 });
     expect(b.aircraft).toBe('C172');
     expect(b.points.map((p) => p.waypoint)).toEqual(['KTEB', 'N07', 'KHPN']);

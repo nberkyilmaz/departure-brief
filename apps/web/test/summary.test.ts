@@ -119,6 +119,18 @@ describe('worth a look', () => {
     expect(by['visibility']!.headline).toBe('Visibility as low as 2 SM, below your 5 SM minimum; below the legal 3 SM (CARs 602.114 (control zone))');
   });
 
+  it('says which dates have run out in one line, with the arithmetic behind it', () => {
+    const medical = f('papers.medical', 'alert', 'plan', 'dates you entered', 'your medical ran out on 31 Aug 2026, 59 days before this flight (60 months under 40, from the month after the exam: CARs 404.04(6) and (7); sooner for hire or reward)');
+    const altimeter = f('papers.altimeter', 'caution', 'plan', 'dates you entered', 'the altimeter calibration ran out on 1 Aug 2026, 89 days before this flight; needed VFR in Class B, C and transponder airspace, and for any IFR flight (24 months: Standard 625 Appendix C, item 13)');
+    const annual = f('papers.annual', 'caution', 'plan', 'dates you entered', 'the annual inspection is dated 5 Jan 2027, which is after this flight (to the last day of the 12th month after it: Standard 625.86(2)(a))');
+    const transponder = f('papers.transponder', 'routine', 'plan', 'dates you entered', 'the transponder test is good to 10 Jan 2028 (24 months: Standard 625 Appendix C, item 14)');
+    expect(concernsOf(stored([point('CYSN', [transponder])]))).toEqual([]);
+    expect(concernsOf(stored([point('CYSN', [medical, transponder])])).map((c) => [c.topic, c.attention, c.headline])).toEqual([['papers', 'alert', 'Your medical ran out on 31 Aug 2026, 59 days before this flight']]);
+    expect(concernsOf(stored([point('CYSN', [medical, altimeter, annual])])).map((c) => c.headline)).toEqual([
+      'Your medical ran out on 31 Aug 2026; the altimeter calibration ran out on 1 Aug 2026; the annual inspection is dated 5 Jan 2027, which is after this flight',
+    ]);
+  });
+
   it('puts alerts before cautions, and the departure before the destination', () => {
     const alertLater = stored([
       point('CYSN', [f('personal.visibility', 'caution', 'overlay', tempo, 'visibility 3 SM is below personal minimum 5 SM', { visibilitySm: 3, minimum: 5 })]),

@@ -17,3 +17,5 @@ export { checkRunway, noRunwayHandbook, surfaceKind } from './runway.js';
 export type { RunwayContext, RunwayDistance } from './runway.js';
 export { checkUnread } from './unread.js';
 export type { FuelContext } from './fuel.js';
+export { checkAircraftPapers, checkPilotPapers, dayText, medicalMonths, SOON_DAYS } from './papers.js';
+export type { PapersContext } from './papers.js';

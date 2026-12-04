@@ -1,3 +1,4 @@
+import { parseAircraftPapers, parsePilotPapers, type AircraftPapers, type PilotPapers } from './papers.js';
 import type { FeetAgl, Knots, StatuteMiles } from './units.js';
 
 /**
@@ -31,6 +32,12 @@ export interface PilotProfile {
    * as printed.
    */
   readonly runwayMargin: number;
+  /**
+   * The pilot's medical and how recently they have flown. Absent rather
+   * than null when nothing was given, so a profile written before there was
+   * anywhere to put them is still the same profile.
+   */
+  readonly papers?: PilotPapers;
 }
 
 /** What the POH says. `null` until the figure is known — never guessed. */
@@ -49,6 +56,8 @@ export interface AircraftLimits {
    * stated it, and the finding cites the aircraft file instead.
    */
   readonly demonstratedCrosswindSource: { readonly filename: string; readonly page: number; readonly citedText: string; readonly sha256: string | null } | null;
+  /** When it was last inspected and tested; absent when nothing was given. */
+  readonly papers?: AircraftPapers;
 }
 
 function positive(o: Record<string, unknown>, key: string): number {
@@ -65,6 +74,7 @@ export function parsePilotProfile(input: unknown): PilotProfile {
   if (margin !== undefined && margin !== null && !(typeof margin === 'number' && margin >= 0)) {
     throw new Error('profile: "runwayMarginPercent" must be a number of percent, 0 or more');
   }
+  const papers = parsePilotPapers(o['papers']);
   return {
     version: typeof o['version'] === 'number' ? o['version'] : 1,
     name: typeof o['name'] === 'string' ? o['name'] : 'unnamed',
@@ -76,6 +86,7 @@ export function parsePilotProfile(input: unknown): PilotProfile {
     maxWind: typeof o['maxWindKt'] === 'number' && (o['maxWindKt'] as number) > 0 ? (o['maxWindKt'] as Knots) : null,
     nightAllowed: o['nightAllowed'] !== false,
     runwayMargin: typeof margin === 'number' ? margin : 0,
+    ...(papers ? { papers } : {}),
   };
 }
 
@@ -88,10 +99,12 @@ export function parseAircraftLimits(input: unknown): AircraftLimits {
   if (gph !== undefined && gph !== null && !(typeof gph === 'number' && gph > 0)) {
     throw new Error('aircraft: "cruiseFuelGph" must be a positive number of gallons an hour');
   }
+  const papers = parseAircraftPapers(o['papers']);
   return {
     type: o['type'].trim(),
     demonstratedCrosswind: typeof x === 'number' && x > 0 ? (x as Knots) : null,
     demonstratedCrosswindSource: null,
     cruiseFuelGph: typeof gph === 'number' && gph > 0 ? gph : null,
+    ...(papers ? { papers } : {}),
   };
 }

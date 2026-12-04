@@ -8,6 +8,7 @@ import { FlightForm, defaultDeparture, defaultPlan, departureTimeNote, planProbl
 import { FlightLine } from './FlightLine.js';
 import { Nav, TabBar, usePhone } from './Nav.js';
 import { NavLogPage } from './NavLogPage.js';
+import { PapersForm } from './PapersForm.js';
 import { ProfileForm, defaultAircraft, defaultProfile } from './ProfileForm.js';
 import { ReportsPage } from './ReportsPage.js';
 import { StartPage } from './StartPage.js';
@@ -421,6 +422,7 @@ export function App() {
               Every briefing and field page is checked against these, and against the legal VFR minima separately. They stay in this browser.
             </p>
             <ProfileForm profile={profile} aircraft={aircraft} onProfile={change(setProfile)} onAircraft={change(setAircraft)} />
+            <PapersForm profile={profile} aircraft={aircraft} onProfile={change(setProfile)} onAircraft={change(setAircraft)} />
             {briefing && (
               <p className="field-note" aria-live="polite">
                 {busy ? 'Rebuilding the briefing…' : 'The briefing has been rebuilt with these.'} <a href={hrefFor({ name: 'brief' })}>Back to the briefing</a>
