@@ -114,6 +114,7 @@ export function FlightForm({
   onChange,
   lookup,
   aerodromes = [],
+  reporting,
   live = false,
   handbook = null,
   typedGph = null,
@@ -124,6 +125,8 @@ export function FlightForm({
   lookup?: AirportLookup | null;
   /** The aerodromes there is data for, searched as a field is typed in. */
   aerodromes?: readonly Aerodrome[];
+  /** The stations reporting weather, which come first among fields that match equally: "Hamilton" means CYHM before a private strip. */
+  reporting?: (() => readonly { id: string }[]) | undefined;
   /** Live weather: the departure is checked against the clock. */
   live?: boolean;
   /** The handbook's cruise and climb tables, when they are for the aircraft being flown. */
@@ -142,7 +145,10 @@ export function FlightForm({
   };
   const fasterThanHandbook = power?.ktas != null && plan.cruise.tas > power.ktas;
   const ask = lookup ?? lookupViaApi;
-  const search = useMemo(() => (aerodromes.length > 0 ? aerodromeSearch(aerodromes) : undefined), [aerodromes]);
+  const search = useMemo(
+    () => (aerodromes.length > 0 ? aerodromeSearch(aerodromes, new Set((reporting?.() ?? []).map((s) => s.id))) : undefined),
+    [aerodromes, reporting],
+  );
   const ids = [plan.departure, ...plan.route, plan.destination, plan.alternate]
     .filter((s): s is string => !!s && /^[A-Z0-9]{3,4}$/i.test(s))
     .map((s) => s.toUpperCase());

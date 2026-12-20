@@ -46,7 +46,7 @@ export function AerodromeField({
   optional = false,
   hint,
   search,
-  example = ['CYSN', 'St. Catharines'],
+  example = ['CYSN', 'Niagara'],
 }: {
   label: string;
   /** The identifier chosen, or empty. */
@@ -58,7 +58,7 @@ export function AerodromeField({
   hint?: string;
   /** The page's own search, when it carries the aerodromes. */
   search?: AerodromeSearch | undefined;
-  /** An identifier and a name to show in the empty box: a different one in each, so From and To do not read alike. */
+  /** An identifier and a word of its name to show in the empty box, one the search finds it by: a different one in each, so From and To do not read alike. */
   example?: readonly [id: string, name: string];
 }) {
   const id = useId();

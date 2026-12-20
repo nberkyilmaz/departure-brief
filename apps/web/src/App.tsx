@@ -368,6 +368,7 @@ export function App() {
                   onChange={setDraft}
                   lookup={engine ? engine.airport : DEMO ? untilLoaded : null}
                   aerodromes={engine?.aerodromes ?? []}
+                  reporting={engine?.stations}
                   live={isLive || !DEMO}
                   handbook={performanceFor(aircraft, engine?.performance ?? null)}
                   typedGph={aircraft.cruiseFuelGph}
