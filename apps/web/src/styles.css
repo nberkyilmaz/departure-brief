@@ -546,6 +546,8 @@ summary:focus-visible,
   z-index: 20;
 }
 .skip:focus { left: 0; top: 0; }
+/* Where the skip link lands: focus moves there so the next Tab carries on from it, but the page needs no ring round it. */
+#main:focus, #verdict:focus { outline: none; }
 
 /*
  * On paper, for a kneeboard. The form and the navigation are of no use

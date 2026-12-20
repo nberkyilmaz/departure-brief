@@ -47,12 +47,15 @@ function markElement(m: Mark): HTMLElement {
   wrap.className = `rm-mark rm-${m.kind}`;
   wrap.style.zIndex = String(m.z);
   const tappable = m.open !== null || m.popup !== null;
+  // The button inside is what the Tab key reaches. Left alone, the map would make the mark round it a second stop, for its popup.
+  if (tappable) wrap.tabIndex = -1;
   const face = document.createElement(tappable ? 'button' : 'span');
   if (face instanceof HTMLButtonElement) face.type = 'button';
   face.className = m.className;
   face.textContent = m.text;
   face.title = m.title;
-  face.setAttribute('aria-label', m.title);
+  // A pilot report or an advisory shows only its number or letter, so its name starts with that too, as the side view's key does.
+  face.setAttribute('aria-label', m.kind === 'pirep' ? `Pilot report ${m.text}: ${m.title}` : m.kind === 'hazard' ? `${m.text}: ${m.title}` : m.title);
   if (m.open) {
     const open = m.open;
     face.addEventListener('click', (e) => {
