@@ -168,6 +168,20 @@ describe('the published page', () => {
     expect((within(form).getByRole('button', { name: /Brief this flight/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('shows a different example in each aerodrome box, so From and To do not read alike', async () => {
+    render(<App />);
+    await briefed();
+    const form = await changeFlight();
+    const example = (name: string) => within(form).getByRole('combobox', { name, hidden: true }).getAttribute('placeholder');
+    expect(['From', 'To', 'Alternate'].map(example)).toEqual(['CYSN or Niagara', 'CYKF or Waterloo', 'CYHM or Hamilton']);
+    // And each finds its field first: one that reports weather comes before a private strip of the same name.
+    const to = within(form).getByRole('combobox', { name: 'To' });
+    for (const [typed, field] of [['Niagara', 'CYSN'], ['Waterloo', 'CYKF'], ['Hamilton', 'CYHM']] as const) {
+      fireEvent.change(to, { target: { value: typed } });
+      expect(within(form).getAllByRole('option')[0]!.textContent).toMatch(new RegExp(`^${field}`));
+    }
+  });
+
   it('says whose forecast a field is borrowing, and what it could not see there', async () => {
     render(<App />);
     await briefed();
