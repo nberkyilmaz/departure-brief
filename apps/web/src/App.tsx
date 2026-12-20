@@ -14,6 +14,8 @@ import { ReportsPage } from './ReportsPage.js';
 import { StartPage } from './StartPage.js';
 import { AerodromePage } from './AerodromePage.js';
 import { hrefFor, useRoute } from './router.js';
+import { API, entryOf, NO_SAVED, saveBriefing, withEntry, withoutEntry, type SavedList } from './saved.js';
+import { RecentSaved, SavedBriefings, SharedBriefing } from './SavedPages.js';
 import { concernsOf } from './summary.js';
 import { useStored } from './useStored.js';
 import { WbPanel } from './WbPanel.js';
@@ -78,6 +80,10 @@ export function App() {
    * when there is no flight yet, which is how every visit begins.
    */
   const [draft, setDraft] = useState<FlightPlanInput | null>(() => (planProblems(plan).length > 0 ? plan : null));
+  /** The briefings this browser saved on the server; the briefings themselves are there, this is only the list. */
+  const [saved, setSaved] = useStored<SavedList>('saved', NO_SAVED);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!DEMO) return;
@@ -250,6 +256,40 @@ export function App() {
   const weather = engine?.weather ?? null;
   const isLive = weather?.mode === 'live';
 
+  /*
+   * Saving is offered for a live briefing of a flight still to come. The
+   * server briefs it again from reports it fetches itself, now; a recorded
+   * flight, or one already flown, would come back judged against weather
+   * that has nothing to do with it.
+   */
+  const canSave = DEMO && API !== null && isLive && briefing !== null && Date.parse(plan.departureTime) > Date.now();
+
+  async function save() {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const o = await saveBriefing(plan, profile, aircraft);
+      setSaved(withEntry(saved, entryOf(o.briefing)));
+      window.location.hash = hrefFor({ name: 'shared', sha256: o.briefing.sha256 });
+    } catch (e) {
+      setSaveError(`The briefing wasn't saved: ${(e as Error).message}.`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** From a saved briefing: the same flight, briefed here with the reports the page holds now, against this visitor's own minimums. */
+  function briefNow(p: FlightPlanInput) {
+    const next = Date.parse(p.departureTime) > Date.now() ? p : { ...p, departureTime: defaultDeparture() };
+    setTouched(true);
+    setPlan(next);
+    setDraft(null);
+    setBriefing(null);
+    setPicture(null);
+    setDiff(null);
+    window.location.hash = hrefFor({ name: 'brief' });
+  }
+
   /** What the flight being entered still needs before it can be briefed, in words. */
   const draftProblems = draft
     ? [...planProblems(draft), ...((isLive || !DEMO) && departureTimeNote(draft.departureTime)?.blocks ? ['a departure time still to come'] : [])]
@@ -343,6 +383,7 @@ export function App() {
                   )}
                   {draftProblems.length > 0 && <p className="field-note">Still needs {draftProblems.join(', ')}.</p>}
                 </div>
+                {API && DEMO && <RecentSaved saved={saved} />}
               </form>
             ) : (
               <section className="inputs flight-bar">
@@ -360,6 +401,21 @@ export function App() {
                 <div className="actions">
                   {DEMO ? (
                     <>
+                      {canSave && (
+                        <button type="button" onClick={() => void save()} disabled={saving || busy}>
+                          {saving ? 'Saving…' : 'Save and share'}
+                        </button>
+                      )}
+                      {saving && (
+                        <p className="field-note" aria-live="polite">
+                          The server is fetching its own copy of the reports and briefing the flight. A few seconds.
+                        </p>
+                      )}
+                      {saveError && (
+                        <p className="error" role="alert">
+                          {saveError}
+                        </p>
+                      )}
                       {busy && (
                         <p className="field-note" aria-live="polite">
                           Building the briefing…
@@ -444,6 +500,15 @@ export function App() {
         {route.name === 'aircraft' && <WbPanel aircraftType={aircraft.type} spec={engine?.wb ?? null} crops={!DEMO} />}
 
         {route.name === 'about' && <About weather={weather} aerodromes={engine?.aerodromes ?? []} />}
+
+        {route.name === 'shared' &&
+          (API ? (
+            <SharedBriefing sha256={route.sha256} saved={saved} nameOf={nameOf} aerodromes={engine?.aerodromes} onBriefNow={briefNow} />
+          ) : (
+            <p className="explain">This copy of the site has no server to open saved briefings from.</p>
+          ))}
+
+        {route.name === 'saved' && <SavedBriefings saved={saved} onForget={(sha) => setSaved(withoutEntry(saved, sha))} />}
 
         <footer>
           <p className="footer-tagline">Stop before the line and brief before you cross it.</p>

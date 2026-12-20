@@ -67,7 +67,7 @@ export type { RuleDecision } from './notam/rules.js';
  * says the rest was not assessed, which is exactly what should happen where
  * there is no model to call.
  */
-export { flightContextOf, notamFactsOf, notamsForFlight, RANK_ORDER, WINDOW_MARGIN_MS } from './notam/flight.js';
+export { canadianNotamsOnly, FAA_NOTAM_SEARCH, flightContextOf, notamFactsOf, notamsForFlight, RANK_ORDER, WINDOW_MARGIN_MS } from './notam/flight.js';
 export type { NotamBriefing, NotamDeps, NotamRank, NotamSource, RankedNotam } from './notam/flight.js';
 export { flightContextHash, PROMPT_VERSION, verifyCitation } from './notam/assess.js';
 export type { Affects, Category, FlightContext, NotamAssessment, Relevance } from './notam/assess.js';

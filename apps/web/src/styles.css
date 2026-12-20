@@ -1292,3 +1292,42 @@ button.window-cell[aria-pressed='true'] { outline: 2px solid var(--fg); outline-
   .window-table th.window-zone, .window-table tbody th { width: 2.9rem; }
   .window-table thead th { font-size: 0.66rem; }
 }
+
+/* --- A saved briefing, and the list of them --------------------------------
+   Opened from a link, the first thing said is that it is from a moment that
+   has passed: the head is the same card as the flight bar, with the time
+   it was made where the flight's facts would be, and the link under it. */
+.saved-head {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: var(--s3) var(--s4) var(--s4);
+  margin: 0 0 var(--s4);
+}
+.eyebrow { margin: 0; color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.saved-head h2 { margin: var(--s1) 0 var(--s2); font-size: 1.35rem; letter-spacing: 0.02em; }
+.saved-head h2 .muted { font-family: var(--sans); font-size: 0.95rem; font-weight: 400; letter-spacing: normal; color: var(--muted); }
+.saved-when { margin: 0; }
+.saved-frozen { margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s3); border-radius: var(--radius); background: color-mix(in srgb, var(--marginal) 10%, var(--surface)); font-size: 0.9rem; }
+.saved-head > .field-note { margin: var(--s2) 0 var(--s3); font-size: 0.82rem; }
+.share-box { display: flex; align-items: flex-end; gap: var(--s3); flex-wrap: wrap; }
+.share-link { flex: 1 1 18rem; min-width: 0; }
+.share-link input { box-sizing: border-box; width: 100%; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+.share-box button { flex: none; }
+
+.saved-page h2 { font-size: 1.3rem; margin: 0 0 var(--s2); }
+.saved-page .explain { max-width: 44rem; }
+.saved-list { list-style: none; margin: var(--s3) 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.saved-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
+.saved-list li:first-child { border-top: none; }
+.saved-list a { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; text-decoration: none; }
+.saved-list a b { font-family: var(--display); font-size: 1.05rem; color: var(--fg); letter-spacing: 0.02em; }
+.saved-list a:hover b { color: var(--accent); }
+.saved-list .muted { color: var(--muted); font-size: 0.85rem; }
+.recent-saved { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.recent-saved h3 { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.recent-saved .saved-list { box-shadow: none; }
+.empty { color: var(--muted); }
+.saved-page > .field-note { font-size: 0.85rem; }

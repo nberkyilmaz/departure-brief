@@ -24,6 +24,7 @@ import {
   assembleBriefing,
   AwcCacheClient,
   AwcClient,
+  canadianNotamsOnly,
   CANADIAN_UPPERWIND_SITES,
   CatalogStore,
   decodeMetar,
@@ -225,23 +226,6 @@ export interface LocalEngine {
 /** The products a live briefing cannot do without are missing. Upper winds and hazards it can, and says so. */
 class LiveUnavailable extends Error {}
 
-/** Where to look up a NOTAM this page cannot fetch: said in the briefing, beside the field it concerns. */
-const FAA_NOTAM_SEARCH = 'notams.aim.faa.gov';
-
-/**
- * NAV CANADA publishes Canada's NOTAMs, and only Canada's are taken from it.
- * An American field's come from the FAA, which this page does not reach yet,
- * and a briefing that showed none for Miami would read as though Miami had
- * none. So the source refuses, and the refusal is printed in the briefing
- * as what it could not see.
- */
-async function canadianOnly(store: CatalogStore, site: string): Promise<void> {
-  const airport = await store.getAirport(site);
-  if (airport && airport.country !== 'CA') {
-    throw new Error(`the FAA publishes them, and this page does not reach the FAA yet. Look them up at ${FAA_NOTAM_SEARCH} before you fly`);
-  }
-}
-
 interface Live {
   /** When the relay took the METARs from the service: the age the page shows. */
   readonly at: string;
@@ -347,14 +331,13 @@ async function fetchLive(store: CatalogStore, relay: string, hold: (reports: rea
     missing,
     missingUS,
     stale: staleProducts(fetchedAt, now),
-    notams: {
+    notams: canadianNotamsOnly(store, {
       async notams(site) {
-        await canadianOnly(store, site);
         const fetched = await cfps.notams(site);
         hold(fetched.reports, site);
         return fetched;
       },
-    },
+    }),
   };
 }
 
@@ -452,13 +435,12 @@ export async function loadEngine(base: string, relay: string | null = null): Pro
    * for them is in the store, fetched at the instant the briefing is judged.
    */
   const recordedSites = [...new Set(bundle.reports.filter((r) => r.kind === 'notam').flatMap((r) => r.fetchedFor))].sort();
-  const recordedNotams: NotamSource = {
+  const recordedNotams: NotamSource = canadianNotamsOnly(store, {
     async notams(site) {
-      await canadianOnly(store, site);
       if (!recordedSites.includes(site.toUpperCase())) throw new Error(`none were recorded for it; the recording has NOTAMs for ${recordedSites.join(', ')} only`);
       return { request: 'recorded', reports: [] };
     },
-  };
+  });
 
   /** One entry per identifier, the ICAO one where there is one. The index is sorted by it, and lists a few fields twice. */
   const aerodromes: Aerodrome[] = [];

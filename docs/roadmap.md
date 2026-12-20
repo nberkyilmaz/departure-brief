@@ -47,6 +47,7 @@ official briefing.
 | **Magnetic variation** | NOAA's World Magnetic Model, checked against all hundred of its published test values, so a Canadian field gets a magnetic heading as readily as an American one. |
 | **Hazard advisories** | SIGMETs and AIRMETs that are in force, at your altitude, and across your route, with the American AIRMETs from the G-AIRMET and each hazard's three-hourly pictures taken as one. |
 | **The site** | Five pages, running the whole pipeline in the browser over reports it carries. |
+| **Save and share** | A live briefing saved on the server under a link anyone can open, made by the server from reports it fetched itself and frozen as it was. The browser keeps the list of what it saved, and saving the same flight again says what changed since. The pilot's own dates are never sent. |
 
 ### Blocked, and on what
 

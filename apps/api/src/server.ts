@@ -1,6 +1,7 @@
 import fastifyStatic from '@fastify/static';
 import {
   assembleBriefing,
+  canadianNotamsOnly,
   computeLoading,
   cropPageImage,
   diffBriefings,
@@ -172,6 +173,12 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   const { store, awc } = deps;
   const briefingLimit = deps.rateLimit === undefined ? fixedWindow({ limit: 20, windowMs: 60_000 }) : deps.rateLimit;
   const instanceLimit = deps.instanceLimit === undefined ? fixedWindow({ limit: 120, windowMs: 60_000, maxKeys: 1 }) : deps.instanceLimit;
+  /*
+   * Opening a saved briefing asks nothing upstream, but it does lay the
+   * flight out again for the map, which is a few dozen reads of the store.
+   * Generous for a person following links, and a ceiling for anything else.
+   */
+  const readLimit = deps.rateLimit === null ? null : fixedWindow({ limit: 120, windowMs: 60_000 });
 
   /**
    * Whether this instance can do its job, not whether the process is alive.
@@ -428,7 +435,8 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       notams = await notamsForFlight(
         {
           store,
-          navcanada: body.fetch !== false ? deps.navcanada : null,
+          // Only Canada's: an American field gets a line saying where its NOTAMs are, not an empty list.
+          navcanada: body.fetch !== false ? canadianNotamsOnly(store, deps.navcanada) : null,
           provider: deps.llm?.provider ?? null,
           model: deps.llm?.model ?? null,
         },
@@ -444,10 +452,28 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     return reply.code(inserted ? 201 : 200).send({ ...briefing, picture: await routePicture(store, resolved) });
   });
 
+  /**
+   * A saved briefing, as a link to it opens it: the document, and the flight
+   * laid out for the map and the side view. The drawing is not part of what
+   * the hash covers, so it is not stored; it is made again from the reports
+   * the store held at the briefing's instant, which are still there because
+   * nothing in the store is ever replaced. If it cannot be made, the
+   * briefing comes back without it rather than not at all.
+   */
   app.get<{ Params: { sha256: string } }>('/api/briefings/:sha256', async (req, reply) => {
+    if (!/^[0-9a-f]{64}$/.test(req.params.sha256)) return reply.code(400).send({ error: 'a briefing is named by its 64-character content hash' });
+    const wait = readLimit?.check(req.ip, Date.now()) ?? null;
+    if (wait !== null) return reply.code(429).header('Retry-After', String(wait)).send({ error: `too many requests from this address; try again in ${wait}s` });
     const b = await store.getBriefing(req.params.sha256);
     if (!b) return reply.code(404).send({ error: 'no such briefing' });
-    return b;
+    let picture = null;
+    try {
+      const resolved = await resolveFlight(store, parseFlightPlan(b.document.plan), new Date(b.document.asOf));
+      picture = await routePicture(store, resolved);
+    } catch (e) {
+      req.log.warn({ err: e }, `could not lay out briefing ${b.sha256} again for drawing`);
+    }
+    return { ...b, picture };
   });
 
   /**

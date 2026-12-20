@@ -4,6 +4,7 @@
  * where its weather comes from, and what it is not.
  */
 import type { Aerodrome, WeatherSource } from './engine.js';
+import { API } from './saved.js';
 import { recordedWhen, weatherAge } from './WeatherNote.js';
 
 export function About({ weather, aerodromes }: { weather: WeatherSource | null; aerodromes: readonly Aerodrome[] }) {
@@ -57,6 +58,14 @@ export function About({ weather, aerodromes }: { weather: WeatherSource | null; 
               Neither weather service allows a page to call it directly, so these reports are frozen at the moment they were recorded
               {weather?.problem ? ` — this page tried for live weather and could not have it (${weather.problem})` : ''}. The flight departs at a time the
               recorded forecasts cover; everything else is exactly as it was.
+            </p>
+          )}
+          {API && (
+            <p>
+              <b>Saving a briefing is the one thing that leaves the page.</b> Press Save and share and the flight, your minimums and the aircraft type go to
+              the server, which fetches its own copy of the reports, judges the flight with the same code, and keeps the result under a link. Anyone with the
+              link can open it; it says when it was made, and stays as it was. The dates you keep under Minimums are never sent. This browser keeps the list
+              of what you saved, so there is no account.
             </p>
           )}
         </div>

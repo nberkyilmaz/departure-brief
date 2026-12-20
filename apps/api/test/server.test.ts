@@ -252,6 +252,45 @@ describe('GET /api/briefings/:sha256/diff', () => {
   });
 });
 
+describe('GET /api/briefings/:sha256', () => {
+  it('opens a saved briefing with the flight laid out again for the map', async () => {
+    const app = await makeApp();
+    const made = (await app.inject({ method: 'POST', url: '/api/briefings', payload: { plan, profile, asOf: '2026-09-07T12:30:00Z' } })).json() as StoredBriefing & { picture: { points: unknown[] } };
+    const res = await app.inject({ method: 'GET', url: `/api/briefings/${made.sha256}` });
+    expect(res.statusCode).toBe(200);
+    const opened = res.json() as StoredBriefing & { picture: { points: unknown[] } | null };
+    expect(opened.sha256).toBe(made.sha256);
+    // The same drawing the briefing was first shown with, from the same reports.
+    expect(opened.picture).toEqual(made.picture);
+  });
+
+  it('says what a briefing is named by, and 404s one it does not hold', async () => {
+    const app = await makeApp();
+    expect((await app.inject({ method: 'GET', url: '/api/briefings/abc' })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'GET', url: `/api/briefings/${'0'.repeat(64)}` })).statusCode).toBe(404);
+  });
+});
+
+describe('NOTAMs for an American field', () => {
+  it('are not asked of NAV CANADA, and the briefing says where to find them', async () => {
+    const store = new MemoryStore();
+    await store.putAirports(readNasrDirectory(join(FIXTURES, 'fetch', 'nasr', '2026-09-03')));
+    const asked: string[] = [];
+    const cfps: HttpClient = {
+      async get(url) {
+        asked.push(url);
+        return { status: 200, body: '{"data":[]}', headers: {} };
+      },
+    };
+    const app = buildServer({ store, awc: new AwcClient(replay(routes)), navcanada: new NavCanadaClient(cfps) });
+    const res = await app.inject({ method: 'POST', url: '/api/briefings', payload: { plan, profile, asOf: '2026-09-07T12:30:00Z' } });
+    const b = res.json() as StoredBriefing;
+    expect(asked.filter((u) => u.includes('alpha=notam'))).toEqual([]);
+    expect(b.document.notams?.fetchErrors.map((e) => e.site)).toContain('KTEB');
+    expect(b.document.notams?.fetchErrors[0]?.error).toMatch(/notams\.aim\.faa\.gov/);
+  });
+});
+
 describe('GET /api/airports/:id', () => {
   it('returns the stored airport or 404', async () => {
     const app = await makeApp();

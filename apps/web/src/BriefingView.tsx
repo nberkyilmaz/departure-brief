@@ -98,7 +98,7 @@ function FindingRow({ f, where = false }: { f: Finding; where?: boolean }) {
  * should have been is the most dangerous thing this tool could produce, so
  * the gaps are stated beside the verdict rather than left to be inferred.
  */
-function Gaps({ stored }: { stored: StoredBriefing }) {
+function Gaps({ stored, saved }: { stored: StoredBriefing; saved: boolean }) {
   const b = stored.document.briefing;
   const all = [...b.points, ...(b.alternate ? [b.alternate] : [])];
   const missing = all.flatMap((p) => p.findings.filter((f) => f.rule === 'forecast.coverage' || f.rule === 'forecast.borrowed').map((f) => `${p.waypoint}: ${f.summary}`));
@@ -126,7 +126,9 @@ function Gaps({ stored }: { stored: StoredBriefing }) {
   // Not shown a single date, it has nothing to say about them; shown some, the findings name the rest.
   const papers = all.some((p) => p.findings.some((f) => f.rule.startsWith('papers.')))
     ? []
-    : ['Your medical, how recently you have flown, and when the aircraft was last inspected: no dates were given, so none were checked. They go in under Minimums'];
+    : saved
+      ? ["The pilot's medical, how recently they have flown, and when the aircraft was last inspected: those dates stay in the pilot's browser and are never saved, so none were checked here"]
+      : ['Your medical, how recently you have flown, and when the aircraft was last inspected: no dates were given, so none were checked. They go in under Minimums'];
 
   const items = [...missing, ...unread, ...noWind, ...fetchErrors, ...notamNotes, ...papers];
   if (items.length === 0) return null;
@@ -579,6 +581,7 @@ export function BriefingView({
   nameOf,
   aerodromes,
   whenCanIGo,
+  saved = false,
 }: {
   stored: StoredBriefing;
   picture?: RoutePicture | null;
@@ -586,6 +589,8 @@ export function BriefingView({
   /** Every aerodrome the page knows, so the map can show the ones around the route. */
   aerodromes?: readonly { id: string; lat: number; lon: number }[] | undefined;
   whenCanIGo?: ReactNode;
+  /** Opened from a link: made by the server, and never with the pilot's own dates. */
+  saved?: boolean;
 }) {
   const b = stored.document.briefing;
   const cards = fieldCards(stored);
@@ -607,7 +612,7 @@ export function BriefingView({
       {picture && <SideView stored={stored} picture={picture} />}
       <AlongTheWay legs={alongTheWay(stored)} nameOf={nameOf} />
 
-      <Gaps stored={stored} />
+      <Gaps stored={stored} saved={saved} />
       {stored.document.notams && <NotamPanel doc={stored.document.notams} />}
 
       <details className="inputs-used">
