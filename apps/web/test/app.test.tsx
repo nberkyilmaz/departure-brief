@@ -122,6 +122,18 @@ describe('the published page', () => {
     await briefed();
   });
 
+  it('skips to the verdict without leaving the briefing', async () => {
+    render(<App />);
+    await briefed();
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to the verdict' }));
+    expect(window.location.hash).toBe('#/brief');
+    expect(document.activeElement?.id).toBe('verdict');
+    // Elsewhere there is no verdict, and the page itself is next.
+    window.location.hash = '#/about';
+    fireEvent.click(await screen.findByRole('link', { name: 'Skip to the page' }));
+    expect(document.activeElement?.id).toBe('main');
+  });
+
   it('finds a field by name, and briefs the flight only when asked', async () => {
     render(<App />);
     await briefed();

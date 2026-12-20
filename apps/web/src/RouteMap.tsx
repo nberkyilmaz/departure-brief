@@ -51,7 +51,8 @@ function markElement(m: Mark): HTMLElement {
   face.className = m.className;
   face.textContent = m.text;
   face.title = m.title;
-  face.setAttribute('aria-label', m.title);
+  // A pilot report or an advisory shows only its number or letter, so its name starts with that too, as the side view's key does.
+  face.setAttribute('aria-label', m.kind === 'pirep' ? `Pilot report ${m.text}: ${m.title}` : m.kind === 'hazard' ? `${m.text}: ${m.title}` : m.title);
   if (m.open) {
     const open = m.open;
     face.addEventListener('click', (e) => {

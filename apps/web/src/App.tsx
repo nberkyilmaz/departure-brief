@@ -316,9 +316,25 @@ export function App() {
 
   return (
     <>
-      {/* Keyboard and screen reader users should not have to walk the form to reach the answer. */}
-      <a className="skip" href="#verdict">
-        Skip to the verdict
+      {/*
+       * Keyboard and screen reader users should not have to walk the form to
+       * reach the answer. The jump is made here, not by the address: the
+       * router reads every hash as a page, and "#verdict" is none, so
+       * following it as a link led home and away from the briefing.
+       */}
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          const target = document.getElementById('verdict') ?? document.getElementById('main');
+          if (!target) return;
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus();
+          target.scrollIntoView?.({ block: 'start' });
+        }}
+      >
+        {route.name === 'brief' && briefing ? 'Skip to the verdict' : 'Skip to the page'}
       </a>
       <header className="masthead">
         <div className="masthead-inner">
@@ -338,7 +354,7 @@ export function App() {
           <strong>Not for operational use.</strong> A study aid, not an official briefing: get one from an approved source before you fly.
         </p>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
 
         {route.name === 'brief' && (
           <>
