@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The hold-short marking: two solid lines on the taxiway side, two dashed on the runway side. -->
-  <rect width="64" height="64" rx="14" fill="#1d2125"/>
-  <g fill="#ffcc00">
-    <rect x="10" y="16" width="44" height="5" rx="1"/>
-    <rect x="10" y="25" width="44" height="5" rx="1"/>
-    <rect x="10" y="34" width="12" height="5" rx="1"/>
-    <rect x="26" y="34" width="12" height="5" rx="1"/>
-    <rect x="42" y="34" width="12" height="5" rx="1"/>
-    <rect x="10" y="43" width="12" height="5" rx="1"/>
-    <rect x="26" y="43" width="12" height="5" rx="1"/>
-    <rect x="42" y="43" width="12" height="5" rx="1"/>
+  <!-- A chart's symbol for an aerodrome with services, as in the masthead: chart blue on paper, or on the night chart. -->
+  <style>
+    .paper { fill: #f4f0e6; }
+    .ink { stroke: #1d4f91; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #14181d; }
+      .ink { stroke: #7fb0ea; }
+    }
+  </style>
+  <rect class="paper" width="64" height="64" rx="14"/>
+  <g class="ink" fill="none" stroke-width="3" stroke-linecap="round" transform="translate(6.5 6.5) scale(1.7)">
+    <circle cx="15" cy="15" r="8"/>
+    <path d="M15 2v5M15 23v5M2 15h5M23 15h5"/>
   </g>
 </svg>
