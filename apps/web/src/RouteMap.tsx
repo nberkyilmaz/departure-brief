@@ -46,6 +46,8 @@ function markElement(m: Mark): HTMLElement {
   wrap.className = `rm-mark rm-${m.kind}`;
   wrap.style.zIndex = String(m.z);
   const tappable = m.open !== null || m.popup !== null;
+  // The button inside is what the Tab key reaches. Left alone, the map would make the mark round it a second stop, for its popup.
+  if (tappable) wrap.tabIndex = -1;
   const face = document.createElement(tappable ? 'button' : 'span');
   if (face instanceof HTMLButtonElement) face.type = 'button';
   face.className = m.className;
