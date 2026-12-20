@@ -61,6 +61,29 @@ export interface NotamSource {
   notams(site: string): Promise<{ readonly request: string; readonly reports: readonly RawReport[] }>;
 }
 
+/** Where to look up an American NOTAM, said in the briefing beside the field it concerns. */
+export const FAA_NOTAM_SEARCH = 'notams.aim.faa.gov';
+
+/**
+ * NAV CANADA publishes Canada's NOTAMs, and only Canada's are taken from it.
+ * An American field's come from the FAA, which Departure Brief does not
+ * reach yet, and a briefing that showed none for Miami would read as though
+ * Miami had none. So the source refuses, and the refusal is printed in the
+ * briefing as what it could not see. The page and the server both wrap
+ * their source in this, so a briefing saved on the server says the same.
+ */
+export function canadianNotamsOnly(airports: { getAirport(id: string): Promise<{ readonly country: string } | null> }, source: NotamSource): NotamSource {
+  return {
+    async notams(site) {
+      const airport = await airports.getAirport(site);
+      if (airport && airport.country !== 'CA') {
+        throw new Error(`the FAA publishes them, and Departure Brief does not reach the FAA yet. Look them up at ${FAA_NOTAM_SEARCH} before you fly`);
+      }
+      return source.notams(site);
+    },
+  };
+}
+
 export interface NotamDeps {
   readonly store: Store & import('./assess.js').AssessmentStore;
   /** Fetches fresh NOTAMs per site when present. */

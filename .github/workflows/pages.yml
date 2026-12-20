@@ -58,6 +58,9 @@ jobs:
           # Settings → Secrets and variables → Actions → Variables. Not a
           # secret: it is in the page for anyone to read. Empty means recorded only.
           VITE_RELAY: ${{ vars.RELAY_URL }}
+          # The API on the server, where a briefing is saved and shared by
+          # link. Also a variable, also public. Empty means no saving.
+          VITE_API: ${{ vars.API_URL }}
 
       - name: Fail if the recorded reports did not ship
         # The page is nothing without them, and an empty site would deploy silently.

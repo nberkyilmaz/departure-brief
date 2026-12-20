@@ -10,6 +10,12 @@ interface ImportMetaEnv {
    * reports if it cannot; unset or empty, it carries the recorded ones only.
    */
   readonly VITE_RELAY?: string;
+  /**
+   * The API's address, in the public build. Set, a live briefing can be
+   * saved there and shared by link; unset, saving is not offered and
+   * everything else works as before.
+   */
+  readonly VITE_API?: string;
 }
 
 interface ImportMeta {

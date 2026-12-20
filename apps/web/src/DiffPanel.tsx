@@ -55,13 +55,13 @@ function Point({ p, label }: { p: PointDiff; label?: string }) {
 }
 
 /** What changed since the previous briefing of this flight. */
-export function DiffPanel({ d }: { d: BriefingDiff }) {
+export function DiffPanel({ d, title = 'Since your last briefing' }: { d: BriefingDiff; title?: string }) {
   const newNotams = d.notams.filter((n) => n.kind === 'new');
   const rankChanged = d.notams.filter((n) => n.kind === 'rank-changed');
   return (
     <section className="diff">
       <h2>
-        Since your last briefing <span className="meta">{hhmmZ(d.from.asOf)} → {hhmmZ(d.to.asOf)}</span>
+        {title} <span className="meta">{hhmmZ(d.from.asOf)} → {hhmmZ(d.to.asOf)}</span>
       </h2>
       {d.warnings.map((w) => (
         <p key={w} className="error">

@@ -22,7 +22,11 @@ export type Route =
   | { readonly name: 'aircraft' }
   | { readonly name: 'minimums' }
   | { readonly name: 'reports' }
-  | { readonly name: 'about' };
+  | { readonly name: 'about' }
+  /** A briefing saved on the server, by its content hash: what a shared link opens. */
+  | { readonly name: 'shared'; readonly sha256: string }
+  /** The briefings this browser has saved. */
+  | { readonly name: 'saved' };
 
 export type RouteName = Route['name'];
 
@@ -45,6 +49,8 @@ const TITLES: Readonly<Record<RouteName, string>> = {
   minimums: 'Your minimums',
   reports: 'The reports',
   about: 'How this works',
+  shared: 'Saved briefing',
+  saved: 'Saved briefings',
 };
 
 /** What to call a route in the navigation and the browser tab. */
@@ -53,7 +59,9 @@ export function titleOf(route: Route): string {
 }
 
 export function hrefFor(route: Route): string {
-  return route.name === 'aerodrome' ? `#/aerodrome/${route.id}` : route.name === 'home' ? '#/' : `#/${route.name}`;
+  if (route.name === 'aerodrome') return `#/aerodrome/${route.id}`;
+  if (route.name === 'shared') return `#/b/${route.sha256}`;
+  return route.name === 'home' ? '#/' : `#/${route.name}`;
 }
 
 /** The address of one field, from an identifier alone. */
@@ -76,8 +84,10 @@ export function parseHash(hash: string): Route {
   // `#/weight` was the loading sheet's own page before it merged into the
   // aircraft one. Links to it exist; they still work.
   if (name === 'weight') return { name: 'aircraft' };
+  // A content hash is hexadecimal, so a link pasted in capitals still opens it.
+  if (name === 'b') return { name: 'shared', sha256: decodeURIComponent(second).trim().toLowerCase() };
   if (name === '' ) return { name: 'home' };
-  const known = (['brief', 'navlog', 'aircraft', 'minimums', 'reports', 'about'] as const).find((r) => r === name);
+  const known = (['brief', 'navlog', 'aircraft', 'minimums', 'reports', 'about', 'saved'] as const).find((r) => r === name);
   return known ? { name: known } : { name: 'home' };
 }
 

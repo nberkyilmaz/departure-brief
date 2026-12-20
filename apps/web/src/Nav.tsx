@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { hrefFor, NAV_ROUTES, sameRoute, titleOf, type Route } from './router.js';
+import { API } from './saved.js';
 import type { Attention } from './types.js';
 
 type Waiting = { level: Attention; count: number } | null;
@@ -81,7 +82,12 @@ const TABS: readonly { route: Route; label: string; icon: ReactNode }[] = [
  * waiting on the briefing rides on its tab.
  */
 export function TabBar({ route, attention }: { route: Route; attention: Waiting }) {
-  const rest: Route[] = [...NAV_ROUTES.filter((r) => !TABS.some((t) => sameRoute(t.route, r))), ...(route.name === 'aerodrome' ? [route] : [])];
+  const rest: Route[] = [
+    ...NAV_ROUTES.filter((r) => !TABS.some((t) => sameRoute(t.route, r))),
+    // Saved briefings live on the server, so the list is offered only where there is one.
+    ...(API ? [{ name: 'saved' } as const] : []),
+    ...(route.name === 'aerodrome' ? [route] : []),
+  ];
   const inRest = rest.some((r) => sameRoute(r, route));
   return (
     <nav className="tabbar" aria-label="Sections">

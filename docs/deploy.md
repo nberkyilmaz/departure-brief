@@ -87,6 +87,20 @@ Unset the variable and redeploy, and the page goes back to the recorded
 reports. If the relay is ever unreachable, the page falls back on its own
 and says why — it never passes recorded weather off as current.
 
+### 5. Let pilots save and share a briefing
+
+Saving goes to the API on the server, not the relay. Add a second
+repository variable, name `API_URL`, value
+`https://depbrief-api.nberkyilmaz.com` with no trailing slash, and run the
+Pages workflow again. A live briefing then has a **Save and share** button:
+the server fetches its own copy of the reports, briefs the flight, keeps it,
+and the page opens it at `#/b/<hash>`, a link anyone can open. Unset the
+variable and the button goes away; nothing else on the page needs the API.
+
+The server has to be running a version that sends the route map with a
+saved briefing (`GET /api/briefings/<hash>`); an older one opens the
+briefing without its map and side view.
+
 ### What the relay does and does not do
 
 - **Asks the services on a timer, not per visitor.** METARs every five

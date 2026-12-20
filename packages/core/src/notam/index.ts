@@ -17,7 +17,7 @@ export {
   verifyCitation,
 } from './assess.js';
 export type { Affects, AssessmentRow, AssessmentStore, AssessOutcome, Category, CitationMatch, FlightContext, NotamAssessment, Relevance } from './assess.js';
-export { flightContextOf, notamFactsOf, notamsForFlight, RANK_ORDER, WINDOW_MARGIN_MS } from './flight.js';
+export { canadianNotamsOnly, FAA_NOTAM_SEARCH, flightContextOf, notamFactsOf, notamsForFlight, RANK_ORDER, WINDOW_MARGIN_MS } from './flight.js';
 export type { NotamBriefing, NotamDeps, NotamRank, NotamSource, RankedNotam } from './flight.js';
 export { scoreAssessments } from './eval.js';
 export type { EvalScore, LabelledNotam, LabelledSet } from './eval.js';
