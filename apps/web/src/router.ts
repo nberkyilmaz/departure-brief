@@ -53,9 +53,25 @@ const TITLES: Readonly<Record<RouteName, string>> = {
   saved: 'Saved briefings',
 };
 
-/** What to call a route in the navigation and the browser tab. */
+/** What to call a route in the browser tab. */
 export function titleOf(route: Route): string {
   return route.name === 'aerodrome' ? route.id : TITLES[route.name];
+}
+
+/**
+ * The same, shorter, for the row of sections under the masthead: short
+ * enough that the row and what is waiting on the briefing fit on one line,
+ * so the masthead does not change height from one page to the next.
+ */
+const LABELS: Partial<Readonly<Record<RouteName, string>>> = {
+  brief: 'Brief',
+  minimums: 'Minimums',
+  reports: 'Reports',
+  about: 'How it works',
+};
+
+export function labelOf(route: Route): string {
+  return route.name === 'aerodrome' ? route.id : (LABELS[route.name] ?? TITLES[route.name]);
 }
 
 export function hrefFor(route: Route): string {

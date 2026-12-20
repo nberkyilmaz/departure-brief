@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { HeldReport } from './engine.js';
+import { PageHead } from './PageHead.js';
 import { hhmmZ, local } from './time.js';
 import type { StoredBriefing } from './types.js';
 
@@ -91,16 +92,17 @@ export function ReportsPage({ held, briefing, when }: { held: readonly HeldRepor
 
   return (
     <section className="reports-page">
-      <h2>The reports</h2>
-      <p className="explain">
-        {showing === 'flight' ? 'The reports your briefing was judged on' : `Every report this page holds, ${all.length.toLocaleString('en')} of them`},
-        exactly as the services sent them{when ? `, ${when}` : ''}. Tap one to read it.
-      </p>
+      <PageHead eyebrow="As they arrived" title="The reports">
+        <p>
+          {showing === 'flight' ? 'The reports your briefing was judged on' : `Every report this page holds, ${all.length.toLocaleString('en')} of them`},
+          exactly as the services sent them{when ? `, ${when}` : ''}. Tap one to read it.
+        </p>
+      </PageHead>
 
       {all.length === 0 ? (
         <p className="field-note">Nothing yet. Brief a flight and the reports it was judged on will be here.</p>
       ) : (
-        <>
+        <div className="sheet held-sheet">
           <div className="filters">
             {flight.length > 0 && (
               <label className="inline">
@@ -158,7 +160,7 @@ export function ReportsPage({ held, briefing, when }: { held: readonly HeldRepor
               Show {Math.min(PAGE, shown.length - limit)} more of {(shown.length - limit).toLocaleString('en')}
             </button>
           )}
-        </>
+        </div>
       )}
     </section>
   );

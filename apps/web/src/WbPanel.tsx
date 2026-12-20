@@ -1,5 +1,6 @@
 import { computeLoading, IncompleteSpecError, type Loading, type WeightBalanceSpec as CoreSpec } from '@depbrief/core/judge';
 import { useEffect, useState } from 'react';
+import { PageHead } from './PageHead.js';
 import type { DocumentCitation, LoadingResult, WeightBalanceSpec } from './types.js';
 
 /** A page region from the POH, served by the API as a crop with the cited words boxed. */
@@ -134,10 +135,11 @@ export function WbPanel({
   if (spec === 'missing') {
     return (
       <section className="wb">
-        <h2>Weight and balance</h2>
-        <p className="explain">
-          No weight-and-balance data for {aircraftType} yet. Read it out of the handbook with <code>depbrief doc wb &lt;poh.pdf&gt; --type {aircraftType}</code>.
-        </p>
+        <PageHead eyebrow={`Aircraft · ${aircraftType}`} title="Weight and balance">
+          <p>
+            No weight-and-balance data for {aircraftType} yet. Read it out of the handbook with <code>depbrief doc wb &lt;poh.pdf&gt; --type {aircraftType}</code>.
+          </p>
+        </PageHead>
       </section>
     );
   }
@@ -146,16 +148,12 @@ export function WbPanel({
   const stillSample = empty.fromSample || emptyMoment.fromSample;
   return (
     <section className="wb">
-      <h2>
-        Weight and balance{' '}
-        <span className="meta">
-          {spec.aircraftType} · from {spec.source?.filename ?? 'typed-in data'} · {spec.review.length} to check
-        </span>
-      </h2>
-      <p className="explain">
-        The limits below were read out of the handbook and each one checked against the page; a figure the page does not confirm is never used. Enter the
-        empty weight and moment from your aircraft&apos;s own weight-and-balance record.
-      </p>
+      <PageHead eyebrow={`Aircraft · ${spec.aircraftType} · from ${spec.source?.filename ?? 'typed-in data'}`} title="Weight and balance">
+        <p>
+          The limits below were read out of the handbook and each one checked against the page; a figure the page does not confirm is never used. Enter the
+          empty weight and moment from your aircraft&apos;s own weight-and-balance record.
+        </p>
+      </PageHead>
       {!usable && (
         <p className="error">
           Not enough of the handbook was read to compute a loading yet: {spec.envelopes.length === 0 ? 'no centre-of-gravity envelope' : 'no stations'}. Confirm
@@ -163,7 +161,8 @@ export function WbPanel({
         </p>
       )}
       {usable && (
-        <>
+        <div className="sheet wb-form">
+          <h3 className="sheet-title">The loading</h3>
           <div className="grid">
             <label>
               Empty weight (lb)
@@ -197,7 +196,7 @@ export function WbPanel({
             <button onClick={compute}>Compute</button>
             {error && <p className="error">{error}</p>}
           </div>
-        </>
+        </div>
       )}
       {result && (
         <div className={`point ${result.verdict === 'within-limits' ? 'vfr' : 'ifr'}`}>

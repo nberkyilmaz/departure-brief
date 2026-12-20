@@ -4,7 +4,7 @@ import { NotamPanel } from './NotamPanel.js';
 import { alongRowId } from './picture.js';
 import { aerodromeHref } from './router.js';
 import { SideView } from './SideView.js';
-import { alongTheWay, concernsOf, fieldCards, runwayEnds, TOPIC_LABEL, type AlongLeg, type AlongStation, type Concern, type FieldCard, type RunwayEnd } from './summary.js';
+import { alongTheWay, concernsOf, fieldCards, runwayEnds, TOPIC_LABEL, wetWords, type AlongLeg, type AlongStation, type Concern, type FieldCard, type RunwayEnd } from './summary.js';
 import { hhmmZ, local, localClock, zulu } from './time.js';
 import type { Citation, Finding, RoutePicture, StoredBriefing } from './types.js';
 
@@ -294,9 +294,56 @@ function RunwayTable({ f }: { f: Finding }) {
  * One field at the time you are there, in the numbers a pilot asks for
  * first. The checks behind them are under the card, each with its report.
  */
+/**
+ * The runway that fits best, drawn to scale: what the handbook asks for in
+ * ink, your margin on top of it hatched, against the length of the runway.
+ * How much room there is reads at a glance; the figures are under it, and
+ * every other end is in the table below.
+ */
+type Measured = RunwayEnd & { readonly availableFt: number; readonly totalFt: number; readonly neededFt: number };
+
+/** The runway end the card leads with, when all three of its distances are known: only then can it be drawn to scale. */
+function barEnd(f: Finding): Measured | null {
+  const best = runwayEnds(f).find((r) => r.end === f.values['best']);
+  return best && best.neededFt !== null && best.totalFt !== null && best.availableFt !== null ? (best as Measured) : null;
+}
+
+function RunwayBar({ f, best }: { f: Finding; best: Measured }) {
+  const what = f.values['what'] === 'landing' ? 'Landing' : 'Takeoff';
+  const margin = typeof f.values['marginPercent'] === 'number' ? f.values['marginPercent'] : 0;
+  const scale = Math.max(best.availableFt, best.neededFt);
+  const share = (ft: number) => `${Math.max(0, Math.min(100, (ft / scale) * 100)).toFixed(1)}%`;
+  const spare = best.availableFt - best.neededFt;
+  const wet = wetWords(f);
+  return (
+    <div className="runway-bar">
+      <div className="runway-bar-head">
+        <span>
+          {what}, runway {best.end}
+        </span>
+        <span>
+          <b>{ftText(best.neededFt)}</b> of {ftText(best.availableFt)}
+        </span>
+      </div>
+      <div className="runway-bar-track" role="img" aria-label={`${what} on runway ${best.end}: ${ftText(best.neededFt)} needed of ${ftText(best.availableFt)}`}>
+        <span className="runway-bar-book" style={{ width: share(best.totalFt) }} />
+        {best.neededFt > best.totalFt && <span className="runway-bar-margin" style={{ width: share(best.neededFt - best.totalFt) }} />}
+        {spare < 0 && <span className="runway-bar-end" style={{ left: share(best.availableFt) }} />}
+      </div>
+      <p className="runway-bar-note">
+        {ftText(best.totalFt)} by the handbook{margin > 0 ? `, plus your ${margin}%` : ''}; {spare >= 0 ? `${ftText(spare)} to spare` : `${ftText(-spare)} short`}
+        {wet ? `. ${wet.charAt(0).toUpperCase()}${wet.slice(1)}` : ''}
+      </p>
+    </div>
+  );
+}
+
 function FieldCardView({ c, name }: { c: FieldCard; name: string | null }) {
   const p = c.point;
   const category = (c.category ?? 'unknown').toLowerCase();
+  // With a runway that fits, the bar says what the takeoff or landing line would, to scale; without one, the line says why not.
+  const best = c.runways === null ? null : barEnd(c.runways);
+  const lines = best ? c.lines.filter((l) => l.label !== 'Takeoff' && l.label !== 'Landing') : c.lines;
   return (
     <article className={`field-card ${category}`} aria-label={`${c.role} ${p.waypoint}`}>
       <div className="field-card-top">
@@ -317,8 +364,8 @@ function FieldCardView({ c, name }: { c: FieldCard; name: string | null }) {
         <a href={aerodromeHref(p.waypoint)} title={`Everything about ${p.waypoint}`}>
           {p.waypoint}
         </a>
-        {name && <span className="field-name">{name}</span>}
       </h3>
+      {name && <p className="field-name">{name}</p>}
       <p className="field-time">
         <b>{localClock(p.at)}</b> · {hhmmZ(p.at)}
         {p.night && <span className="night">night</span>}
@@ -327,7 +374,7 @@ function FieldCardView({ c, name }: { c: FieldCard; name: string | null }) {
         <p className="field-missing">{c.missing}</p>
       ) : (
         <dl className="field-lines">
-          {c.lines.map((l) => (
+          {lines.map((l) => (
             <div key={l.label} className={l.over ? 'over' : undefined}>
               <dt>{l.label}</dt>
               <dd>{l.text}</dd>
@@ -335,6 +382,7 @@ function FieldCardView({ c, name }: { c: FieldCard; name: string | null }) {
           ))}
         </dl>
       )}
+      {best && c.runways && <RunwayBar f={c.runways} best={best} />}
       {c.source && <p className="field-source">{c.source}</p>}
       {c.now && <p className="field-source">{c.now}</p>}
       {c.runways && <RunwayTable f={c.runways} />}
