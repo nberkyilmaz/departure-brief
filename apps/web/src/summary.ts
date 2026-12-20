@@ -138,7 +138,7 @@ export interface RunwayEnd {
 export const runwayEnds = (f: Finding): RunwayEnd[] => (Array.isArray(f.values['runways']) ? (f.values['runways'] as RunwayEnd[]) : []);
 
 /** "Light rain, and the figures are for a dry runway", or nothing. */
-const wetWords = (f: Finding): string | null => {
+export const wetWords = (f: Finding): string | null => {
   const wet = Array.isArray(f.values['wet']) ? (f.values['wet'] as string[]) : [];
   return wet.length > 0 ? `${wet.join(', ')}, and the figures are for a dry runway` : null;
 };

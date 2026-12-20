@@ -47,7 +47,7 @@ export function PapersForm({
   const student = me.holds === 'student-permit';
   return (
     <>
-      <h3>Dates, by the Canadian rules</h3>
+      <h3 className="section-title">Dates, by the Canadian rules</h3>
       <p className="explain">
         For a Canadian licence and a small aircraft flown privately. A school&apos;s aircraft is kept on its own schedule, and a medical for hire or reward runs out
         sooner. Each is checked for the day of the flight. Leave out what you don&apos;t have, and the briefing says it wasn&apos;t checked.
@@ -66,16 +66,20 @@ export function PapersForm({
           <DayField label="Medical exam" value={me.medicalExam} note="the day of the exam or the declaration" until={(d) => endOfMonthAfter(d, medicalMonths(me))} onChange={(v) => pilot({ medicalExam: v })} />
           {!student && (
             <>
-              <label className="check">
-                <input type="checkbox" checked={me.fortyOrOver} onChange={(e) => pilot({ fortyOrOver: e.target.checked })} />
-                40 or older on that day
-              </label>
               <DayField label="Recurrent training" value={me.recurrentTraining} note="a flight review, a seminar, the questionnaire or a flight test" until={(d) => addMonths(d, 24)} onChange={(v) => pilot({ recurrentTraining: v })} />
               <DayField label="Fifth landing back" value={me.fifthLanding} note="count back five takeoffs and landings in your logbook, and give that day" until={(d) => addMonths(d, 6)} onChange={(v) => pilot({ fifthLanding: v })} />
               <DayField label="Fifth night landing back" value={me.fifthNightLanding} note="the same, counting only those at night" until={(d) => addMonths(d, 6)} onChange={(v) => pilot({ fifthNightLanding: v })} />
             </>
           )}
         </div>
+        {!student && (
+          <div className="checks">
+            <label className="check">
+              <input type="checkbox" checked={me.fortyOrOver} onChange={(e) => pilot({ fortyOrOver: e.target.checked })} />
+              40 or older on the day of the medical exam
+            </label>
+          </div>
+        )}
       </fieldset>
       <fieldset>
         <legend>The aircraft</legend>

@@ -8,6 +8,7 @@ import { FlightForm, defaultDeparture, defaultPlan, departureTimeNote, planProbl
 import { FlightLine } from './FlightLine.js';
 import { Nav, TabBar, usePhone } from './Nav.js';
 import { NavLogPage } from './NavLogPage.js';
+import { PageHead } from './PageHead.js';
 import { PapersForm } from './PapersForm.js';
 import { ProfileForm, defaultAircraft, defaultProfile } from './ProfileForm.js';
 import { ReportsPage } from './ReportsPage.js';
@@ -473,10 +474,9 @@ export function App() {
 
         {route.name === 'minimums' && (
           <section className="minimums-page">
-            <h2>Your minimums</h2>
-            <p className="explain">
-              Every briefing and field page is checked against these, and against the legal VFR minima separately. They stay in this browser.
-            </p>
+            <PageHead eyebrow="Yours, kept in this browser" title="Your minimums">
+              <p>Every briefing and field page is checked against these, and against the legal VFR minima separately. They stay in this browser.</p>
+            </PageHead>
             <ProfileForm profile={profile} aircraft={aircraft} onProfile={change(setProfile)} onAircraft={change(setAircraft)} />
             <PapersForm profile={profile} aircraft={aircraft} onProfile={change(setProfile)} onAircraft={change(setAircraft)} />
             {briefing && (

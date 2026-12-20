@@ -436,7 +436,7 @@ code { font-family: var(--mono); font-size: 0.8rem; background: var(--surface-su
  * What the page is, after the page itself. It used to come first, which
  * meant a visitor met a wall of text before the thing it describes.
  */
-.about { margin: var(--s6) 0 0; max-width: 46rem; padding-top: var(--s5); border-top: 1px solid var(--line); }
+.about { max-width: 46rem; }
 .about h2 { font-size: 1.3rem; margin: 0 0 var(--s2); }
 .about .lede { font-size: 1.08rem; }
 .about p { max-width: 42rem; }
@@ -759,8 +759,12 @@ summary:focus-visible,
   vertical-align: middle;
   background: color-mix(in srgb, var(--ok) 22%, transparent);
   color: var(--fg);
+  white-space: nowrap;
 }
 .runway-wind .pill.warn { background: color-mix(in srgb, var(--marginal) 28%, transparent); }
+@media (max-width: 40rem) {
+  .runway-wind .pill { display: table; margin: 2px 0 0; }
+}
 
 /* --- The observation, read back -----------------------------------------
    A definition list rather than a table: these are label/value pairs, not
@@ -821,6 +825,71 @@ summary:focus-visible,
   border-color: var(--marginal);
   background: color-mix(in srgb, var(--marginal) 8%, var(--surface));
 }
+
+/* --- Every page's head, and the paper its sections are printed on -------
+   Each page opens like a chart sheet: what it is in small magenta capitals,
+   its name in the serif, a line on how to read it. What follows sits on
+   the same card the briefing uses, so no page is left on bare paper. */
+.page-head { margin: 0 0 var(--s5); }
+.page-head-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2) var(--s4); flex-wrap: wrap; }
+.page-head-title { min-width: 0; }
+.page-head .eyebrow { margin: 0; color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+main .page-head h2 { display: block; margin: var(--s1) 0 0; font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem); line-height: 1.1; letter-spacing: -0.01em; }
+.page-head-name { display: block; margin-top: var(--s1); font-family: var(--sans); font-size: 1.05rem; font-weight: 400; line-height: 1.3; letter-spacing: normal; color: var(--muted); }
+.page-head-aside { flex: none; }
+.page-lede { margin-top: var(--s2); max-width: 46rem; color: var(--muted); }
+.page-lede p { margin: 0; }
+.sheet { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); padding: var(--s3) var(--s4) var(--s4); margin: 0 0 var(--s4); min-width: 0; }
+.sheet > .sheet-title { margin: 0 0 var(--s2); color: var(--accent); font-family: var(--sans); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.sheet > :last-child { margin-bottom: 0; }
+.sheet-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 var(--s4); align-items: start; }
+.section-title { font-family: var(--display); font-size: 1.35rem; margin: var(--s6) 0 var(--s1); }
+.checks { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.checks label.check { align-self: auto; }
+
+/* The nav log: numbers on one line each, in a card, the fuel beside it in another. */
+.table-scroll.sheet { padding: var(--s1) var(--s2); }
+.navlog-table tr:not(.leg-gaps) td { white-space: nowrap; }
+/* On a phone each leg is already its own card; a card around the cards is one frame too many. */
+@media (max-width: 40rem) {
+  .table-scroll.sheet { border: 0; background: none; box-shadow: none; padding: 0; }
+}
+.fuel-sheet .table-scroll { max-width: 42rem; }
+.fuel-sheet .wb-table { width: 100%; }
+.fuel-sheet .wb-table td { padding: 0.45rem var(--s3); }
+.fuel-sheet .wb-table .part td { padding-top: 0.2rem; padding-bottom: 0.2rem; font-size: 0.85rem; color: var(--muted); }
+.fuel-sheet .wb-table .part td:first-child { padding-left: var(--s5); }
+.fuel-sheet .wb-table .total td { font-size: 1rem; }
+.fuel-sheet .wb-table .total.over td { color: var(--nogo); }
+
+/* The aircraft: the loading in a card, the button under the boxes it reads. */
+.wb-form .actions { margin-top: var(--s4); }
+
+/* The reports: the filters along the top of the card, the list under them. */
+.held-sheet { padding: 0; overflow: hidden; }
+.held-sheet .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0; padding: var(--s3) var(--s4); background: var(--surface-sunk); border-bottom: 1px solid var(--line); }
+.held-sheet .held-list { margin: 0; }
+.held-sheet .held-more { margin: var(--s3) var(--s4); }
+
+/* A field's own page: the head carries its categories; each part of it is a card. */
+.aerodrome-categories { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.aerodrome-categories .category { font-size: 0.85rem; padding: 0.2rem 0.6rem; }
+.aerodrome-sheets .raw { margin: 0; }
+.daylight { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--s3); margin: 0; }
+.daylight dt { color: var(--muted); font-size: 0.8rem; }
+.daylight dd { margin: 0; font-family: var(--display); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aerodrome-sheets .nearby { margin: 0; }
+
+/* A field card's best runway, drawn to scale against its length. */
+.runway-bar { margin: var(--s3) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.runway-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); flex-wrap: wrap; font-size: 0.9rem; }
+.runway-bar-head > span:first-child { color: var(--muted); font-size: 0.85rem; }
+.runway-bar-track { position: relative; display: flex; height: 0.45rem; margin: var(--s2) 0 var(--s1); border-radius: 2px; overflow: hidden; background: var(--surface-sunk); box-shadow: inset 0 0 0 1px var(--line); }
+.runway-bar-book { background: var(--fg); }
+.runway-bar-margin { background: repeating-linear-gradient(135deg, var(--fg) 0 2px, var(--line-strong) 2px 5px); }
+.runway-bar-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
+/* Where the runway runs out, when what is needed goes past it. */
+.runway-bar-end { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--nogo); }
 
 /* --- The flight, in one bar above its briefing ----------------------------
    The facts in a line, the limits they are judged against in another, and
@@ -993,13 +1062,13 @@ summary:focus-visible,
 .field-card.ifr { border-top-color: var(--ifr); }
 .field-card.lifr { border-top-color: var(--lifr); }
 .field-card-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
-.field-role { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.field-role { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
 .field-role .muted { font-weight: 400; text-transform: none; letter-spacing: normal; }
-.field-id { margin: var(--s1) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); font-size: 1.4rem; font-family: var(--display); }
+.field-id { margin: var(--s2) 0 0; font-size: 1.85rem; line-height: 1.05; font-family: var(--display); letter-spacing: 0.01em; }
 .field-id a { color: inherit; text-decoration: none; }
 .field-id a:hover { text-decoration: underline; }
-.field-name { font-family: var(--sans); font-size: 0.9rem; font-weight: 400; color: var(--muted); }
-.field-time { margin: 0 0 var(--s2); font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.field-name { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--muted); line-height: 1.3; }
+.field-time { margin: var(--s1) 0 var(--s2); font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .field-time b { color: var(--fg); font-weight: 600; }
 .field-lines { margin: 0; display: grid; gap: 0; }
 .field-lines > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s2); padding: 0.3rem 0; border-top: 1px solid var(--line); }

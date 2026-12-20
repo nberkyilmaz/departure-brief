@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { hrefFor, NAV_ROUTES, sameRoute, titleOf, type Route } from './router.js';
 import { API } from './saved.js';
 import type { Attention } from './types.js';
+import { labelOf } from './router.js';
 
 type Waiting = { level: Attention; count: number } | null;
 
@@ -148,7 +149,7 @@ export function Nav({ route, attention }: { route: Route; attention: Waiting }) 
         {sections.map((r) => (
           <li key={hrefFor(r)}>
             <a href={hrefFor(r)} aria-current={sameRoute(r, route) ? 'page' : undefined}>
-              {titleOf(r)}
+              {labelOf(r)}
             </a>
           </li>
         ))}
