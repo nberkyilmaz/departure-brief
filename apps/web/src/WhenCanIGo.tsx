@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CATEGORY_LETTER, TOPIC_LABEL, topicOf, type Topic } from './summary.js';
 import { hhmmZ, localClock, zoneOf } from './time.js';
 import type { DepartureSlot, Finding, FlightCategory, WindowAlong, WindowPoint } from './types.js';
@@ -123,6 +123,34 @@ export function WhenCanIGo({ slots, departure, onPick }: { slots: readonly Depar
   const rows: Row[] = along ? [ends[0]!, { key: 'along', label: 'Along', name: 'along the way', cell: alongCell }, ...ends.slice(1)] : ends;
   const slot = selected >= 0 ? slots[selected] : undefined;
 
+  /*
+   * One stop for the Tab key, not one per hour per row: the arrows go from
+   * hour to hour and row to row, Home and End to either end. The stop is the
+   * hour picked, in the row last used, and moving picks the hour too.
+   */
+  const table = useRef<HTMLTableElement>(null);
+  const [row, setRow] = useState(0);
+  const stop = { row: Math.min(row, rows.length - 1), hour: selected >= 0 ? selected : 0 };
+  const steps: Readonly<Record<string, (r: number, h: number) => [number, number]>> = {
+    ArrowLeft: (r, h) => [r, h - 1],
+    ArrowRight: (r, h) => [r, h + 1],
+    ArrowUp: (r, h) => [r - 1, h],
+    ArrowDown: (r, h) => [r + 1, h],
+    Home: (r) => [r, 0],
+    End: (r) => [r, slots.length - 1],
+  };
+  const move = (e: KeyboardEvent<HTMLButtonElement>, r: number, h: number) => {
+    const step = steps[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const [toRow, toHour] = step(r, h);
+    const nextRow = Math.min(Math.max(toRow, 0), rows.length - 1);
+    const nextHour = Math.min(Math.max(toHour, 0), slots.length - 1);
+    setRow(nextRow);
+    setSelected(nextHour);
+    table.current?.querySelector<HTMLButtonElement>(`[data-cell="${nextRow}-${nextHour}"]`)?.focus();
+  };
+
   return (
     <section className="window" aria-labelledby="window-title">
       <h3 id="window-title">When can I go?</h3>
@@ -131,7 +159,7 @@ export function WhenCanIGo({ slots, departure, onPick }: { slots: readonly Depar
         {along ? ', the way between when you would pass it' : ''}. Tap an hour for why.
       </p>
       <div className="window-scroll">
-        <table className="window-table">
+        <table className="window-table" ref={table}>
           <caption className="sr-only">Forecast category at each end of the flight{along ? ' and along the way' : ''}, by the hour you leave</caption>
           <thead>
             <tr>
@@ -146,7 +174,7 @@ export function WhenCanIGo({ slots, departure, onPick }: { slots: readonly Depar
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows.map((r, ri) => (
               <tr key={r.key} className={r.key === 'along' ? 'window-along' : undefined}>
                 <th scope="row" title={r.key === 'along' ? 'The worst forecast along the way' : undefined}>
                   {r.label}
@@ -162,7 +190,11 @@ export function WhenCanIGo({ slots, departure, onPick }: { slots: readonly Depar
                         className={`window-cell ${category}${mark ? ` ${mark}` : ''}`}
                         aria-pressed={i === selected}
                         aria-label={cellLabel(s, r, c)}
+                        data-cell={`${ri}-${i}`}
+                        tabIndex={ri === stop.row && i === stop.hour ? 0 : -1}
                         onClick={() => setSelected(i)}
+                        onFocus={() => setRow(ri)}
+                        onKeyDown={(e) => move(e, ri, i)}
                       >
                         {c.covered && c.category ? CATEGORY_LETTER[c.category] : '–'}
                       </button>
