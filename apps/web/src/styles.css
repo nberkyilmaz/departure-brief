@@ -109,6 +109,10 @@
 
 body { margin: 0; }
 
+/* No heading ends on one word by itself, and no paragraph on one short word: "Seven things to look / at." reads as a mistake. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, figcaption, summary { text-wrap: pretty; }
+
 /*
  * The warning, on every page, said once and plainly under the masthead in
  * the voice of a chart's own small print rather than of an error. The full
