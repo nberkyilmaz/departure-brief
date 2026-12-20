@@ -7,29 +7,57 @@
  * optional. A date that is not given is said to be not given; it is never
  * taken to be fine. They are the dates things were *done*, which is what a
  * logbook and a technical log show. When each one runs out is worked out
- * here, from the Canadian regulation, because that is the part people get
- * wrong.
+ * here, from the regulation of the country that issued the licence or
+ * registered the aircraft, because that is the part people get wrong.
  */
 
 /** A day with no time of day: `2026-12-04`. */
 export type Day = string;
 
+/**
+ * Whose rules a date is worked out by: Canada's or the United States'. For
+ * the pilot it is the country that issued the licence, for the aircraft the
+ * one it is registered in, and the two need not be the same.
+ */
+export type Rules = 'CA' | 'US';
+
 export interface PilotPapers {
-  /** What the medical is for. A student pilot permit's lasts the same at any age. */
+  /** Canada when not said, which is all there was before there was a choice. */
+  readonly rules: Rules;
+  /**
+   * What the medical is for: a licence or a certificate, a recreational
+   * permit or certificate, or a student's. In Canada a student pilot
+   * permit's medical lasts the same at any age; in the United States it
+   * does not.
+   */
   readonly holds: 'student-permit' | 'recreational-permit' | 'licence';
-  /** The day of the medical examination, or of the medical declaration. */
+  /** An American pilot flies on a medical certificate or under BasicMed. Always a certificate in Canada. */
+  readonly medical: 'certificate' | 'basicmed';
+  /** The day of the medical examination or declaration; under BasicMed, of the doctor's comprehensive examination. */
   readonly medicalExam: Day | null;
   /** Whether the pilot was 40 or older on that day, which is what the length of the certificate turns on. */
   readonly fortyOrOver: boolean;
-  /** The last recurrent training: a flight review, a seminar, the self-paced questionnaire, or a flight test. */
+  /**
+   * In Canada the last recurrent training: a flight review, a seminar, the
+   * self-paced questionnaire, or a flight test. In the United States the
+   * last flight review, or a checkride, proficiency check or WINGS phase,
+   * which stand in for one.
+   */
   readonly recurrentTraining: Day | null;
-  /** The fifth most recent takeoff and landing, by day or by night, in the class of aircraft being flown. */
+  /** BasicMed's online course. */
+  readonly basicMedCourse: Day | null;
+  /** Canada: the fifth most recent takeoff and landing, by day or by night, in the class of aircraft being flown. */
   readonly fifthLanding: Day | null;
   /** The same, counting only those at night. */
   readonly fifthNightLanding: Day | null;
+  /** United States: the third most recent takeoff and landing, in the same category, class and type. */
+  readonly thirdLanding: Day | null;
+  /** The same, counting only those to a full stop between an hour after sunset and an hour before sunrise. */
+  readonly thirdNightLanding: Day | null;
 }
 
 export interface AircraftPapers {
+  readonly rules: Rules;
   /** The last annual inspection. */
   readonly annual: Day | null;
   /** The last calibration of the altimeter and what else reads static pressure. */
@@ -37,7 +65,7 @@ export interface AircraftPapers {
   readonly transponder: Day | null;
   /** The last operational test of the emergency locator transmitter. */
   readonly eltOperational: Day | null;
-  /** The last performance test, which a 406 MHz one has as well. */
+  /** The last performance test, which a 406 MHz one has as well; Canada only. */
   readonly eltPerformance: Day | null;
   /** The day printed on its battery, which is a day it runs out and not a day something was done. */
   readonly eltBattery: Day | null;
@@ -86,29 +114,44 @@ function day(o: Record<string, unknown>, key: string, where: string): Day | null
   return v;
 }
 
+function rulesOf(o: Record<string, unknown>, where: string): Rules {
+  const rules = o['rules'] ?? 'CA';
+  if (rules !== 'CA' && rules !== 'US') throw new Error(`${where}: "papers.rules" must be CA or US`);
+  return rules;
+}
+
 /** Null when nothing was given, so that an empty form and no form are the same thing. */
 export function parsePilotPapers(input: unknown): PilotPapers | null {
   if (input === undefined || input === null) return null;
   if (typeof input !== 'object') throw new Error('profile: "papers" must be an object');
   const o = input as Record<string, unknown>;
+  const rules = rulesOf(o, 'profile');
   const holds = o['holds'] ?? 'licence';
   if (holds !== 'student-permit' && holds !== 'recreational-permit' && holds !== 'licence') {
     throw new Error('profile: "papers.holds" must be student-permit, recreational-permit or licence');
   }
+  const medical = o['medical'] ?? 'certificate';
+  if (medical !== 'certificate' && medical !== 'basicmed') throw new Error('profile: "papers.medical" must be certificate or basicmed');
   const at = 'profile papers';
   const dates = {
     medicalExam: day(o, 'medicalExam', at),
     recurrentTraining: day(o, 'recurrentTraining', at),
+    basicMedCourse: day(o, 'basicMedCourse', at),
     fifthLanding: day(o, 'fifthLanding', at),
     fifthNightLanding: day(o, 'fifthNightLanding', at),
+    thirdLanding: day(o, 'thirdLanding', at),
+    thirdNightLanding: day(o, 'thirdNightLanding', at),
   };
-  return Object.values(dates).some((d) => d !== null) ? { holds, fortyOrOver: o['fortyOrOver'] === true, ...dates } : null;
+  return Object.values(dates).some((d) => d !== null)
+    ? { rules, holds, medical: rules === 'US' ? medical : 'certificate', fortyOrOver: o['fortyOrOver'] === true, ...dates }
+    : null;
 }
 
 export function parseAircraftPapers(input: unknown): AircraftPapers | null {
   if (input === undefined || input === null) return null;
   if (typeof input !== 'object') throw new Error('aircraft: "papers" must be an object');
   const o = input as Record<string, unknown>;
+  const rules = rulesOf(o, 'aircraft');
   const at = 'aircraft papers';
   const dates = {
     annual: day(o, 'annual', at),
@@ -118,5 +161,5 @@ export function parseAircraftPapers(input: unknown): AircraftPapers | null {
     eltPerformance: day(o, 'eltPerformance', at),
     eltBattery: day(o, 'eltBattery', at),
   };
-  return Object.values(dates).some((d) => d !== null) ? dates : null;
+  return Object.values(dates).some((d) => d !== null) ? { rules, ...dates } : null;
 }

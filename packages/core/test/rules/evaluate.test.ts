@@ -92,11 +92,34 @@ describe('evaluateFlight', () => {
     ]);
     expect(rest.flat()).toEqual([]);
   });
+  it('reads an American pilot and aircraft by the American rules, and a flight inside the United States as inside it', async () => {
+    const resolved = await resolveFlight(await seededStore(), { ...plan, passengers: true }, new Date('2026-09-07T12:30:00Z'));
+    const mine = parsePilotProfile({
+      ceilingAglFt: 2500,
+      visibilitySm: 5,
+      crosswindKt: 15,
+      papers: { rules: 'US', medical: 'basicmed', medicalExam: '2025-02-01', basicMedCourse: '2025-02-01', recurrentTraining: '2025-03-01', thirdLanding: '2026-08-30' },
+    });
+    const ship = parseAircraftLimits({ type: 'C172', papers: { rules: 'US', annual: '2026-01-05', transponder: '2026-01-05', eltOperational: '2026-01-05', eltBattery: '2028-01-01' } });
+    const first = evaluateFlight(resolved, mine, ship).points[0]!.findings.filter((f) => f.rule.startsWith('papers.'));
+    // Teterboro to White Plains in the morning: no BasicMed caution for leaving the country, no night landings asked for.
+    expect(first.map((f) => [f.rule, f.attention])).toEqual([
+      ['papers.medical', 'routine'],
+      ['papers.basicMedCourse', 'routine'],
+      ['papers.flightReview', 'routine'],
+      ['papers.passengersDay', 'routine'],
+      ['papers.annual', 'routine'],
+      ['papers.transponder', 'routine'],
+      ['papers.elt', 'routine'],
+      ['papers.eltBattery', 'routine'],
+    ]);
+    expect(first.every((f) => /14 CFR/.test(f.summary))).toBe(true);
+  });
   it('gives a verdict per point with cited findings, and never a verdict without findings', async () => {
     const store = await seededStore();
     const resolved = await resolveFlight(store, plan, new Date('2026-09-07T12:30:00Z'));
     const b = evaluateFlight(resolved, profile, aircraft);
-    expect(b.rulesVersion).toBe(15);
+    expect(b.rulesVersion).toBe(16);
     expect(b.profile).toEqual({ name: 'default', version: 1 });
     expect(b.aircraft).toBe('C172');
     expect(b.points.map((p) => p.waypoint)).toEqual(['KTEB', 'N07', 'KHPN']);

@@ -125,17 +125,28 @@ export interface ProfileInput {
   papers?: PilotPapersInput;
 }
 
+/** Whose rules the dates go by: the country of the licence, or of the aircraft's registration. */
+export type PapersRules = 'CA' | 'US';
+
 /** Days as `YYYY-MM-DD`, or empty. Each is when something was done. */
 export interface PilotPapersInput {
+  rules: PapersRules;
   holds: 'student-permit' | 'recreational-permit' | 'licence';
+  /** American only: a medical certificate or BasicMed. */
+  medical: 'certificate' | 'basicmed';
   medicalExam: string;
   fortyOrOver: boolean;
+  /** Canada's recurrent training, or the American flight review. */
   recurrentTraining: string;
+  basicMedCourse: string;
   fifthLanding: string;
   fifthNightLanding: string;
+  thirdLanding: string;
+  thirdNightLanding: string;
 }
 
 export interface AircraftPapersInput {
+  rules: PapersRules;
   annual: string;
   altimeter: string;
   transponder: string;
