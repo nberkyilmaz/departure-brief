@@ -180,6 +180,10 @@ describe('the published page', () => {
     expect(card.querySelector('.field-source')!.textContent).toMatch(/^Forecast for your time from the K\w{3} TAF, \d+ nm away\. KJFK has no forecast of its own\.$/);
     // US NOTAMs are not reached yet, and that is said where the gaps are, with where to look instead.
     expect(document.querySelector('.gaps')!.textContent).toMatch(/NOTAMs for KJFK could not be fetched.*notams\.aim\.faa\.gov/);
+    // The field is named once in the list, not twice.
+    const gaps = [...document.querySelectorAll('.gaps li')].map((li) => li.textContent);
+    expect(gaps).toContainEqual(expect.stringMatching(/^KJFK has no TAF; conditions above are from K\w{3}, \d+ nm away$/));
+    expect(gaps.join(' ')).not.toMatch(/KJFK: KJFK/);
   });
 
   it('gives each field a card: the category, the wind and the runway, at the time you are there', async () => {
