@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { GfaPanel } from './GfaPanel.js';
 import { MapBoundary } from './MapBoundary.js';
 import { NotamPanel } from './NotamPanel.js';
 import { alongRowId } from './picture.js';
@@ -631,6 +632,7 @@ export function BriefingView({
   nameOf,
   aerodromes,
   whenCanIGo,
+  relay = null,
   saved = false,
 }: {
   stored: StoredBriefing;
@@ -639,6 +641,8 @@ export function BriefingView({
   /** Every aerodrome the page knows, so the map can show the ones around the route. */
   aerodromes?: readonly { id: string; lat: number; lon: number }[] | undefined;
   whenCanIGo?: ReactNode;
+  /** Where the live reports came from, so the area forecast charts can come the same way; none, and the panel links to them. */
+  relay?: string | null;
   /** Opened from a link: made by the server, and never with the pilot's own dates. */
   saved?: boolean;
 }) {
@@ -661,6 +665,7 @@ export function BriefingView({
 
       {picture && <SideView stored={stored} picture={picture} />}
       <AlongTheWay legs={alongTheWay(stored)} nameOf={nameOf} />
+      <GfaPanel stored={stored} relay={relay} />
 
       <Gaps stored={stored} saved={saved} />
       {stored.document.notams && <NotamPanel doc={stored.document.notams} />}

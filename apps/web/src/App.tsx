@@ -462,6 +462,7 @@ export function App() {
                 picture={picture}
                 nameOf={nameOf}
                 aerodromes={engine?.aerodromes}
+                relay={DEMO ? RELAY : null}
                 whenCanIGo={slots.length > 0 ? <WhenCanIGo slots={slots} departure={plan.departureTime} onPick={pickHour} /> : null}
               />
             ) : (
