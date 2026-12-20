@@ -102,7 +102,12 @@ function FindingRow({ f, where = false }: { f: Finding; where?: boolean }) {
 function Gaps({ stored, saved }: { stored: StoredBriefing; saved: boolean }) {
   const b = stored.document.briefing;
   const all = [...b.points, ...(b.alternate ? [b.alternate] : [])];
-  const missing = all.flatMap((p) => p.findings.filter((f) => f.rule === 'forecast.coverage' || f.rule === 'forecast.borrowed').map((f) => `${p.waypoint}: ${f.summary}`));
+  // Named once: "CYSN has no TAF", not "CYSN: CYSN has no TAF". A line about another station's TAF still says which field it is for.
+  const missing = all.flatMap((p) =>
+    p.findings
+      .filter((f) => f.rule === 'forecast.coverage' || f.rule === 'forecast.borrowed')
+      .map((f) => (new RegExp(`\\b${p.waypoint}\\b`).test(f.summary) ? capitalised(f.summary) : `${p.waypoint}: ${f.summary}`)),
+  );
   const notams = stored.document.notams;
   const fetchErrors = (notams?.fetchErrors ?? []).map((e) => `NOTAMs for ${e.site} could not be fetched — ${e.error}`);
   const unverified = notams?.counts.unverified ?? 0;
