@@ -58,6 +58,17 @@ export function isNight(position: LatLon, at: Date): boolean {
  */
 export const HORIZON_ELEVATION = -0.833;
 
+/**
+ * The night 14 CFR 61.57(b) counts landings in: from an hour after sunset to
+ * an hour before sunrise. That is the sun below the horizon now, an hour ago
+ * and an hour from now, since it cannot set and rise again inside an hour
+ * anywhere an aeroplane is flown.
+ */
+export function inLandingNight(position: LatLon, at: Date): boolean {
+  const HOUR = 3_600_000;
+  return [at.getTime() - HOUR, at.getTime(), at.getTime() + HOUR].every((t) => solarElevation(position, new Date(t)) < HORIZON_ELEVATION);
+}
+
 /** The next of each, after the instant asked about. `null` when it does not come. */
 export interface SolarEvents {
   readonly sunrise: Date | null;

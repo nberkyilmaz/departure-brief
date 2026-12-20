@@ -2,7 +2,7 @@ import { EMPTY_CONDITIONS, type Conditions } from '../decode/conditions.js';
 import { ceilingOf, flightCategory, flightCategoryOf, visibilityStatuteMiles, type DecodedMetar } from '../decode/metar/index.js';
 import { localDay } from '../domain/papers.js';
 import type { AircraftLimits, PilotProfile } from '../domain/profile.js';
-import { isNight } from '../domain/sun.js';
+import { inLandingNight, isNight } from '../domain/sun.js';
 import { toZulu } from '../domain/time.js';
 import { performanceFor } from '../perf/aircraft.js';
 import type { PerformanceSpec } from '../perf/types.js';
@@ -304,7 +304,9 @@ function papersFindings(flight: ResolvedFlight, profile: PilotProfile, aircraft:
     at: first.point.eta,
     day: days[1]!,
     night: flight.points.some((p) => isNight(p.point.waypoint.position, p.point.eta)),
+    landingNight: flight.points.some((p) => inLandingNight(p.point.waypoint.position, p.point.eta)),
     passengers: flight.plan.passengers === true,
+    outsideUS: [...new Set(flight.points.flatMap((p) => (p.point.waypoint.airport && p.point.waypoint.airport.country !== 'US' ? [p.point.waypoint.id] : [])))],
   };
   return [...(profile.papers ? checkPilotPapers(ctx, profile.papers) : []), ...(aircraft?.papers ? checkAircraftPapers(ctx, aircraft.papers) : [])];
 }

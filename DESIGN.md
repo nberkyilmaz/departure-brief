@@ -170,9 +170,24 @@ calibration, which VFR flight needs only in some airspace, and the five
 landings when nobody is carried. The day is the one where the aeroplane is,
 since an evening takeoff in Ontario is already tomorrow in Zulu.
 
-Only the Canadian rules are here. The American ones are left out until I
-can read the current text of 14 CFR 91.409, which a rule published in
-November 2026 amends.
+The pilot's dates go by the rules of the country that issued the licence and
+the aircraft's by the country it is registered in, since a Canadian can fly
+an N-registered aeroplane and the other way round. The American rules count
+almost everything in calendar months, so the medical, the flight review,
+BasicMed, the annual, the ELT and the 24-month tests all end with a month.
+Three landings in 90 days are counted with the day of the oldest as the
+first: the FAA has not said whether the day of the flight is one of the
+ninety, and this way the answer is right either way. Night for landings is
+the American one, from an hour after sunset to an hour before sunrise, which
+the sun is asked about directly. The altimeter test is only a note for an
+American aircraft, since only IFR flight in controlled airspace needs it,
+and a late transponder test is a caution, because it keeps the aeroplane out
+of the airspace that needs one rather than on the ground. BasicMed carries a
+caution when the flight uses a field outside the United States.
+
+The amendment to 14 CFR 91.409 published in November 2026 (in force 11
+January 2027) was read before this went in: the annual's "within the
+preceding 12 calendar months" is the same in both texts.
 
 ## 9. Testing
 

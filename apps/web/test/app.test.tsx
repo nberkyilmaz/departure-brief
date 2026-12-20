@@ -397,6 +397,35 @@ describe('moving around it', () => {
     await waitFor(() => expect(gaps()).toMatch(/no dates were given/), { timeout: 10_000 });
   });
 
+  it('works the dates out by the American rules for an American licence and aircraft', async () => {
+    render(<App />);
+    await briefed();
+    window.location.hash = '#/minimums';
+    fireEvent.change(await screen.findByLabelText(/^Your licence is from/i), { target: { value: 'US' } });
+    expect(screen.getByRole('option', { name: 'a private pilot certificate or higher' })).toBeTruthy();
+    expect(screen.queryByLabelText(/^Fifth landing back/i)).toBeNull();
+
+    // BasicMed is the same length at any age, so the age box goes.
+    fireEvent.change(screen.getByLabelText(/^Your medical/i), { target: { value: 'basicmed' } });
+    expect(screen.queryByLabelText(/40 or older/i)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^BasicMed course/i), { target: { value: '2020-01-15' } });
+    expect(await screen.findByText('ran out on 31 Jan 2022')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Third landing back/i), { target: { value: '2020-09-06' } });
+    expect(await screen.findByText('ran out on 4 Dec 2020')).toBeTruthy();
+
+    // An N-registered aircraft has an ELT inspection and no performance test.
+    fireEvent.change(screen.getByLabelText(/^Registered in/i), { target: { value: 'US' } });
+    expect(screen.queryByLabelText(/ELT performance test/i)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^ELT inspection/i), { target: { value: '2020-05-02' } });
+    expect(await screen.findByText('ran out on 31 May 2021')).toBeTruthy();
+
+    // The recorded flight is Niagara to Waterloo, so BasicMed needs Canada's leave as well.
+    window.location.hash = '#/brief';
+    await waitFor(() => expect(document.body.textContent).toMatch(/BasicMed course ran out on 31 Jan 2022/), { timeout: 10_000 });
+    expect(document.body.textContent).toMatch(/outside the United States, and BasicMed counts there only if that country allows it/);
+    expect(document.body.textContent).toMatch(/ELT inspection ran out on 31 May 2021/);
+  });
+
   it('opens on the weather: every reporting station on a map, counted by category', async () => {
     window.location.hash = '#/';
     render(<App />);
