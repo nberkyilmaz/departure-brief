@@ -19,6 +19,7 @@ import { Marker, type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl
 import { useEffect, useRef, useState } from 'react';
 import { useAirspace } from './airspace.js';
 import { baseMap, isTouch, popupWith, schemeNow } from './mapBase.js';
+import { PAPER_PX } from './print.js';
 import { airspaceShapes, nearbyAirports, routeBounds, routeLayers, routeMarks, routeShapes, type Mark } from './routeLayers.js';
 import { aerodromeHref } from './router.js';
 import type { AirspaceArea, RoutePicture, StoredBriefing } from './types.js';
@@ -77,11 +78,12 @@ function markElement(m: Mark): HTMLElement {
 
 const nothing = { type: 'FeatureCollection' as const, features: [] };
 
+/** Room around the route, which is framed in the part of the map no card covers. */
+const framing = (leaveLeft: number) => (leaveLeft > 0 ? { top: 32, bottom: 32, left: leaveLeft, right: 56 } : 24);
+
 function draw(container: HTMLElement, stored: StoredBriefing, picture: RoutePicture, nameOf: (id: string) => string | null, aerodromes: readonly Aerodrome[], leaveLeft: number): MapLibreMap {
   const scheme = schemeNow();
-  // Framed in the part of the map no card covers.
-  const padding = leaveLeft > 0 ? { top: 32, bottom: 32, left: leaveLeft, right: 56 } : 24;
-  const map = baseMap(container, { bounds: routeBounds(picture), padding }, scheme);
+  const map = baseMap(container, { bounds: routeBounds(picture), padding: framing(leaveLeft) }, scheme);
   const shapes = routeShapes(picture);
   map.on('load', () => {
     map.addSource('airspace', { type: 'geojson', data: nothing });
@@ -166,7 +168,30 @@ export default function RouteMap({
       // A map that cannot be drawn is a missing picture, not a broken page.
       setFailed(true);
     }
+    /*
+     * On paper the card sits above the map, not over it, and the page is
+     * narrower than the screen. So the route is framed again without the
+     * card's room, and the print styles shrink the map as drawn, symbols and
+     * all, to the page. Drawn afresh at the page's size it would want tiles
+     * it does not have, and the browser prints without waiting for them.
+     */
+    const container = el.current;
+    const before = () => {
+      if (!drawn) return;
+      container.style.setProperty('--print-zoom', String(Math.min(1, PAPER_PX / container.clientWidth)));
+      container.style.setProperty('--print-width', `${container.clientWidth}px`);
+      if (leaveLeft > 0) drawn.fitBounds(routeBounds(picture), { padding: framing(0), maxZoom: 9, animate: false }).redraw();
+    };
+    const after = () => {
+      container.style.removeProperty('--print-zoom');
+      container.style.removeProperty('--print-width');
+      if (drawn && leaveLeft > 0) drawn.fitBounds(routeBounds(picture), { padding: framing(leaveLeft), maxZoom: 9, animate: false });
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
     return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
       setMap(null);
       try {
         drawn?.remove();

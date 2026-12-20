@@ -4,7 +4,7 @@
  * to Calgary over the Rockies, and a flight that starts inside two SIGMETs.
  * The clock is held at the moment those products were taken.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import { BriefingView } from '../src/BriefingView.js';
 import { loadEngine, type LocalBriefing } from '../src/engine.js';
 import { alongRowId, altitudeTicks, chartTop, COLUMN_PX, columnsOf, emptyStretches, layersToLabel, notesOf, spread, xOfNm } from '../src/picture.js';
 import { gesturesFor } from '../src/mapBase.js';
+import { PAPER_PX } from '../src/print.js';
 import RouteMap from '../src/RouteMap.js';
 import { nearbyAirports, routeMarks, routeShapes, type Mark } from '../src/routeLayers.js';
 import { SideView } from '../src/SideView.js';
@@ -241,6 +242,30 @@ describe('fitting it on a phone', () => {
     // CYXX's three are thousands of feet apart and each has room.
     const roomy = r.picture.stations.find((s) => s.id === 'CYXX')!.reading!.sky!;
     expect([...layersToLabel(roomy.layers, yOf, 12)].map((l) => l.baseMsl).sort((a, b) => a! - b!)).toEqual([2195, 6195, 14195]);
+  });
+});
+
+describe('on paper', () => {
+  it('draws the side view as wide as the page just before printing, and as wide as the screen after', async () => {
+    const r = await briefed('CYVR', 'CYYC', '2026-11-09T03:00:00Z');
+    const miles = r.picture.stations.map((s) => s.nm);
+    const { container } = render(<SideView stored={r.briefing} picture={r.picture} />);
+    const plot = () => container.querySelector('.side-plot')!;
+    const axis = Number(container.querySelector('.side-axis')!.getAttribute('width'));
+    const onScreen = plot().getAttribute('width');
+    expect(container.textContent).toMatch(/Swipe sideways/);
+
+    act(() => void window.dispatchEvent(new Event('beforeprint')));
+    const width = plot().getAttribute('width');
+    expect(width).not.toBe(onScreen);
+    expect(Number(width)).toBeCloseTo(spread(miles, PAPER_PX - axis).width, 6);
+    // So the print styles can shrink it further, should the paper be narrower still.
+    expect(plot().getAttribute('viewBox')).toBe(`0 0 ${width} ${plot().getAttribute('height')}`);
+    // Nothing to swipe on paper.
+    expect(container.textContent).not.toMatch(/Swipe sideways/);
+
+    act(() => void window.dispatchEvent(new Event('afterprint')));
+    expect(plot().getAttribute('width')).toBe(onScreen);
   });
 });
 

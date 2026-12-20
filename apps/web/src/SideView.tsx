@@ -1,6 +1,7 @@
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useAirspace } from './airspace.js';
 import { AIRSPACE_STYLE, airspaceBlocks, airspaceLines, altitudeTicks, chartTop, COLUMN_PX, columnLabel, columnsOf, emptyStretches, hazardKey, hazardLetter, heightText, labelOf, layersToLabel, layerText, notesOf, pirepTag, pirepWords, placePireps, spread, terrainPath, xOfNm, type Column } from './picture.js';
+import { PAPER_PX, usePrinting } from './print.js';
 import { openColumn, opens } from './stationLink.js';
 import { CATEGORY_LETTER } from './summary.js';
 import { useTerrain } from './terrain.js';
@@ -185,6 +186,13 @@ function rowsOf(columns: readonly Column[]): Row[] {
   ];
 }
 
+/**
+ * Each half's share of the width, for the print styles: should the chart
+ * still be wider than the paper, both halves shrink by the same amount and
+ * the row labels stay level with their rows.
+ */
+const share = (px: number): CSSProperties => ({ '--share': px }) as CSSProperties;
+
 export function SideView({ stored, picture }: { stored: StoredBriefing; picture: RoutePicture }) {
   const columns = useMemo(() => columnsOf(stored, picture), [stored, picture]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -200,8 +208,11 @@ export function SideView({ stored, picture }: { stored: StoredBriefing; picture:
     return () => watcher.disconnect();
   }, []);
 
+  // On paper, as wide as the page rather than the screen it was printed from.
+  const printing = usePrinting();
+  const fitPx = printing ? PAPER_PX - AXIS_PX : plotPx;
   const miles = columns.map((c) => c.station.nm);
-  const { xs, width, spreadApart } = spread(miles, plotPx);
+  const { xs, width, spreadApart } = spread(miles, fitPx);
   const terrain = useTerrain(picture);
   const ground = terrain === 'loading' || terrain === 'failed' ? null : terrain;
   const airspace = useAirspace(picture);
@@ -221,7 +232,7 @@ export function SideView({ stored, picture }: { stored: StoredBriefing; picture:
     return { row: r, y };
   });
   const ticks = altitudeTicks(top);
-  const scrolls = width > plotPx + 1;
+  const scrolls = width > fitPx + 1;
 
   const key = (e: KeyboardEvent, c: Column) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -234,11 +245,11 @@ export function SideView({ stored, picture }: { stored: StoredBriefing; picture:
       <h3 id="side-title">Side view</h3>
       <p className="explain">
         Your route from the side, at the time you would pass each point. Tap a station for its line in Along the way, or a field you named for its page.
-        {scrolls && ' Swipe sideways for the rest of the route.'}
+        {scrolls && !printing && ' Swipe sideways for the rest of the route.'}
       </p>
       <div className="side-chart">
         <div className="side-scroll" ref={scroller}>
-          <svg className="side-axis" width={AXIS_PX} height={height} aria-hidden="true">
+          <svg className="side-axis" width={AXIS_PX} height={height} viewBox={`0 0 ${AXIS_PX} ${height}`} style={share(AXIS_PX)} aria-hidden="true">
             <text className="sv-row-label" x={AXIS_PX - 6} y={HEAD_PX - 22} textAnchor="end">
               ft MSL
             </text>
@@ -253,7 +264,7 @@ export function SideView({ stored, picture }: { stored: StoredBriefing; picture:
               </text>
             ))}
           </svg>
-          <svg className="side-plot" width={width} height={height} role="group" aria-label={`Side view of the route, ${Math.round(picture.totalNm)} nm at ${picture.cruiseFt.toLocaleString('en')} ft. The list under Along the way says the same in words.`}>
+          <svg className="side-plot" width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={share(width)} role="group" aria-label={`Side view of the route, ${Math.round(picture.totalNm)} nm at ${picture.cruiseFt.toLocaleString('en')} ft. The list under Along the way says the same in words.`}>
             <defs>
               <linearGradient id="sv-fade" x1="0" y1="1" x2="0" y2="0">
                 <stop offset="0" className="sv-fade-from" />

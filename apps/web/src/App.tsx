@@ -397,7 +397,11 @@ export function App() {
                 <p className="limits-line">
                   Your minimums: ceiling {profile.ceilingAglFt.toLocaleString('en')} ft · visibility {profile.visibilitySm} SM · crosswind {profile.crosswindKt} kt
                   {profile.crosswindIncludesGust ? ' including gusts' : ''} · runway margin {profile.runwayMarginPercent}%
-                  {profile.nightAllowed ? '' : ' · day only'} — <a href={hrefFor({ name: 'minimums' })}>change</a>
+                  {profile.nightAllowed ? '' : ' · day only'}
+                  <span className="limits-change">
+                    {' '}
+                    — <a href={hrefFor({ name: 'minimums' })}>change</a>
+                  </span>
                 </p>
                 <div className="actions">
                   {DEMO ? (
