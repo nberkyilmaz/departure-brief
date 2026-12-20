@@ -46,6 +46,7 @@ export function AerodromeField({
   optional = false,
   hint,
   search,
+  example = ['CYSN', 'St. Catharines'],
 }: {
   label: string;
   /** The identifier chosen, or empty. */
@@ -57,6 +58,8 @@ export function AerodromeField({
   hint?: string;
   /** The page's own search, when it carries the aerodromes. */
   search?: AerodromeSearch | undefined;
+  /** An identifier and a name to show in the empty box: a different one in each, so From and To do not read alike. */
+  example?: readonly [id: string, name: string];
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -193,7 +196,7 @@ export function AerodromeField({
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={search ? 'CYSN or St. Catharines' : 'CYSN'}
+          placeholder={search ? `${example[0]} or ${example[1]}` : example[0]}
           onChange={(e) => type(e.target.value)}
           onKeyDown={keys}
           onFocus={() => setOpen(true)}

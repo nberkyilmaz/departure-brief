@@ -168,6 +168,14 @@ describe('the published page', () => {
     expect((within(form).getByRole('button', { name: /Brief this flight/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('shows a different example in each aerodrome box, so From and To do not read alike', async () => {
+    render(<App />);
+    await briefed();
+    const form = await changeFlight();
+    const example = (name: string) => within(form).getByRole('combobox', { name, hidden: true }).getAttribute('placeholder');
+    expect(['From', 'To', 'Alternate'].map(example)).toEqual(['CYSN or St. Catharines', 'CYKF or Waterloo', 'CYHM or Hamilton']);
+  });
+
   it('says whose forecast a field is borrowing, and what it could not see there', async () => {
     render(<App />);
     await briefed();

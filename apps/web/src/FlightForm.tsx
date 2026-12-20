@@ -164,7 +164,7 @@ export function FlightForm({
         >
           ⇄
         </button>
-        <AerodromeField label="To" value={plan.destination} onChange={(v) => set({ destination: v })} lookup={ask} search={search} />
+        <AerodromeField label="To" value={plan.destination} onChange={(v) => set({ destination: v })} lookup={ask} search={search} example={['CYKF', 'Waterloo']} />
       </div>
 
       <label className="plan-when">
@@ -195,6 +195,7 @@ export function FlightForm({
             value={plan.alternate ?? ''}
             optional
             hint="optional, and judged like the destination"
+            example={['CYHM', 'Hamilton']}
             lookup={ask}
             search={search}
             onChange={(v) => set({ alternate: v || null })}
