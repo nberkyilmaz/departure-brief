@@ -1210,6 +1210,20 @@ summary:focus-visible,
 .along-more > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 0.3rem 0; }
 .along-more > .along-list { margin-top: var(--s1); }
 
+/* The area forecast: NAV CANADA's charts as they draw them, two to a row where there is room. */
+.gfa { margin: 0 0 var(--s4); }
+.gfa h3 { font-size: 0.95rem; margin: 0 0 0.2rem; }
+.gfa .explain { margin: 0 0 var(--s2); }
+.gfa-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--s3); }
+.gfa-chart { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.gfa-chart a { display: block; background: #fff; }
+.gfa-chart img { display: block; width: 100%; height: auto; }
+.gfa-chart figcaption { padding: var(--s2) var(--s3); font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
+.gfa-chart figcaption b { color: var(--fg); }
+@media print {
+  .gfa-chart { break-inside: avoid; box-shadow: none; }
+}
+
 /* Nothing on a phone may be wider than the phone. */
 @media (max-width: 40rem) {
   .plan-card { padding: var(--s3) var(--s4) var(--s4); }

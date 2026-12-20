@@ -30,6 +30,12 @@
  * reports to show it. Kept for the five minutes the snapshot is, and drawn
  * from the same per-minute budget as NOTAMs.
  *
+ * The graphic area forecast is the third: NAV CANADA's list of its charts
+ * is asked for by aerodrome, and is not served to other sites. Only the
+ * list comes through here, kept for the same half hour and drawn from the
+ * same budget; the pictures are served to anyone, and the page takes them
+ * from NAV CANADA directly.
+ *
  * Nothing here knows it is running on Cloudflare. `worker.ts` adapts it to
  * a Worker, `scripts/dev.ts` to Node, and the tests call it directly.
  */
@@ -342,6 +348,7 @@ export class Relay {
   private readonly allowed: ReadonlySet<string>;
   private readonly userAgent: string;
   private readonly notams = new Map<string, { at: number; body: string }>();
+  private readonly gfas = new Map<string, { at: number; body: string }>();
   private readonly stationMetars = new Map<string, { at: number; status: number; body: string }>();
   private upstreamFetches: number[] = [];
 
@@ -371,8 +378,9 @@ export class Relay {
       const product = productFor(url);
       if (product) res = await this.serveSnapshot(product, cors);
       else if ((url.pathname === '/cfps/' || url.pathname === '/cfps') && url.searchParams.get('alpha') === 'notam') res = await this.serveNotams(url, cors);
+      else if ((url.pathname === '/cfps/' || url.pathname === '/cfps') && url.searchParams.get('image') === 'gfa') res = await this.serveGfa(url, cors);
       else if (url.pathname === '/awc/metar') res = await this.serveStationMetar(url, cors);
-      else res = json(404, { error: 'not something this relay carries', carries: ['/awc/cache/metars.cache.csv.gz', '/awc/cache/tafs.cache.xml.gz', '/awc/cache/gairmets.cache.xml.gz', '/awc/cache/aircraftreports.cache.xml.gz', '/awc/sigmet', '/awc/metar?ids=<id>&format=json', '/noaa/soundings', '/cfps/?alpha=upperwind', '/cfps/?site=<id>&alpha=notam', '/status'] }, cors);
+      else res = json(404, { error: 'not something this relay carries', carries: ['/awc/cache/metars.cache.csv.gz', '/awc/cache/tafs.cache.xml.gz', '/awc/cache/gairmets.cache.xml.gz', '/awc/cache/aircraftreports.cache.xml.gz', '/awc/sigmet', '/awc/metar?ids=<id>&format=json', '/noaa/soundings', '/cfps/?alpha=upperwind', '/cfps/?site=<id>&alpha=notam', '/cfps/?site=<id>&image=gfa', '/status'] }, cors);
     }
     return req.method === 'HEAD' ? { ...res, body: null } : res;
   }
@@ -588,6 +596,42 @@ export class Relay {
     const entry = { at: now, body };
     if (this.notams.size >= MEMO_MAX) this.notams.delete(this.notams.keys().next().value!);
     this.notams.set(site, entry);
+    return notamResponse(entry, cors);
+  }
+
+  /**
+   * The list of area forecast charts for the region an aerodrome is in:
+   * clouds and weather, and icing and turbulence, for each issue still
+   * current. Kept like NOTAMs, by aerodrome, since NAV CANADA is asked by
+   * aerodrome; a failure is not kept, so the next page asks again.
+   */
+  private async serveGfa(url: URL, cors: Record<string, string>): Promise<RelayResponse> {
+    const sites = url.searchParams.getAll('site').map((s) => s.trim().toUpperCase());
+    if (sites.length !== 1 || !/^[A-Z][A-Z0-9]{3}$/.test(sites[0]!)) return json(400, { error: 'the area forecast is asked for one aerodrome at a time, by its four-letter identifier' }, cors);
+    const site = sites[0]!;
+    const now = this.deps.now();
+    const memo = this.gfas.get(site);
+    if (memo && now - memo.at < NOTAM_FRESH_MS) return notamResponse(memo, cors);
+
+    const retry = this.spend(now);
+    if (retry !== null) {
+      return json(429, { error: `this relay is asking NAV CANADA for as much as it will in a minute; try again in ${retry}s` }, { ...cors, 'Retry-After': String(retry) });
+    }
+
+    const upstream = `${CFPS}?site=${site}&image=GFA/CLDWX&image=GFA/TURBC`;
+    let body: string;
+    try {
+      const res = await this.deps.fetch(upstream, { headers: { 'User-Agent': this.userAgent, Accept: 'application/json' }, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+      if (!res.ok) return json(502, { error: `HTTP ${res.status} from NAV CANADA for ${site}` }, cors);
+      const bytes = await res.arrayBuffer();
+      if (!looksLikeJson(bytes)) return json(502, { error: `NAV CANADA did not send JSON for ${site}` }, cors);
+      body = new TextDecoder().decode(bytes);
+    } catch (e) {
+      return json(502, { error: `NAV CANADA could not be reached for ${site}: ${(e as Error).message}` }, cors);
+    }
+    const entry = { at: now, body };
+    if (this.gfas.size >= MEMO_MAX) this.gfas.delete(this.gfas.keys().next().value!);
+    this.gfas.set(site, entry);
     return notamResponse(entry, cors);
   }
 
