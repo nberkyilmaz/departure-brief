@@ -108,7 +108,9 @@ function Gaps({ stored }: { stored: StoredBriefing }) {
   const notAssessed = notams?.counts['not-assessed'] ?? 0;
   const notamNotes = [
     unverified > 0 ? `${unverified} NOTAM${unverified === 1 ? '' : 's'} had a model answer whose quote was not in the NOTAM, so ${unverified === 1 ? 'it is' : 'they are'} shown unranked rather than trusted` : null,
-    notAssessed > 0 ? `${notAssessed} NOTAM${notAssessed === 1 ? ' was' : 's were'} not ranked at all, because no model was configured` : null,
+    notAssessed > 0
+      ? `${notAssessed} NOTAM${notAssessed === 1 ? '' : 's'} for this flight ${notAssessed === 1 ? 'is' : 'are'} not sorted by how much ${notAssessed === 1 ? 'it matters' : 'they matter'}: no fixed rule covers ${notAssessed === 1 ? 'it' : 'them'}, so read each one under NOTAMs`
+      : null,
     notams === null ? 'NOTAMs were not part of this briefing' : null,
   ].filter((x): x is string => x !== null);
 
