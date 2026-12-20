@@ -455,6 +455,28 @@ describe('when can I go', () => {
     expect(hours(after).findIndex((th) => th.classList.contains('window-current'))).toBe(0);
     expect(within(after).getByText(/This is the time this briefing is for/)).toBeTruthy();
   });
+
+  it('is one stop for the Tab key, and the arrows go from hour to hour', async () => {
+    render(<App />);
+    await briefed();
+    const s = await strip();
+    const stops = () => [...s.querySelectorAll<HTMLButtonElement>('.window-cell')].filter((b) => b.tabIndex === 0);
+    // The hour being briefed, in the first row; the other thirty-five are reached by the arrows.
+    expect(stops()).toEqual([departureCells(s)[3]]);
+    departureCells(s)[3]!.focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(departureCells(s)[4]);
+    expect(departureCells(s)[4]!.getAttribute('aria-pressed')).toBe('true');
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 05:00Z/);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement!.getAttribute('aria-label')).toMatch(/^Leave \d\d:00, along the way/);
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 12:00Z/);
+    // Past the end it stays at the end.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 12:00Z/);
+    expect(stops()).toHaveLength(1);
+  });
 });
 
 describe('along the way', () => {
