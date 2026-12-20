@@ -4,7 +4,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { NotamPanel } from '../src/NotamPanel.js';
+import { NotamPanel, rowText } from '../src/NotamPanel.js';
 import type { NotamDocument, NotamItem } from '../src/types.js';
 
 const item = (over: Partial<NotamItem>): NotamItem => ({
@@ -48,5 +48,25 @@ describe('NOTAMs nothing ranked', () => {
   it('names the model when one did the ranking', () => {
     const { container } = render(<NotamPanel doc={doc([item({})], 'qwen2.5:7b')} />);
     expect(container.textContent).toMatch(/ranked by qwen2\.5:7b/);
+  });
+});
+
+describe("a NOTAM's row", () => {
+  const long =
+    'MULTIPLE CRANES WITHIN 1000FT RADIUS CENTRED ON 431252N 0791228W APRX 1.4NM BFR THR 11 AND 1.1NM NORTH EXTENDED RCL. 213FT AGL 512FT AMSL. NOT LGTD';
+
+  it('gives the ones nothing sorted whole, since the pilot has to read them', () => {
+    const { container } = render(<NotamPanel doc={doc([item({ text: long })])} />);
+    expect(container.querySelector('.notam-summary')!.textContent).toBe(long);
+  });
+
+  it('cuts any other long one at a word, and says it is cut', () => {
+    const shown = rowText(item({ text: long, rank: 'irrelevant' }));
+    expect(shown.endsWith('…')).toBe(true);
+    expect(shown.length).toBeLessThanOrEqual(141);
+    const kept = shown.slice(0, -1);
+    expect(long.startsWith(kept)).toBe(true);
+    expect(long[kept.length]).toMatch(/[\s,.;:]/);
+    expect(rowText(item({ text: 'TWY L CLSD.', rank: 'irrelevant' }))).toBe('TWY L CLSD.');
   });
 });

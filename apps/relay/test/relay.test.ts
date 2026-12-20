@@ -571,6 +571,63 @@ describe('NOTAMs, which cannot be had for the whole country', () => {
   });
 });
 
+describe('the area forecast charts, listed by aerodrome', () => {
+  const GFA = `${CFPS}?site=CYSN&image=GFA/CLDWX&image=GFA/TURBC`;
+  const list = '{"meta":{},"data":[{"type":"image","location":"GFA/CLDWX/GFACN33/","text":"{}"}]}';
+
+  it('asks NAV CANADA for both charts once per aerodrome per half hour, and passes the list on as it came', async () => {
+    const r = relayWith(upstream({ [GFA]: () => new Response(list) }));
+    const first = await r.get('/cfps/?site=CYSN&image=gfa');
+    expect(first.status).toBe(200);
+    expect(text(first)).toBe(list);
+    expect(first.headers['X-Fetched-At']).toBe(new Date(T0).toISOString());
+    await r.get('/cfps/?site=cysn&image=gfa');
+    r.advance(29 * MIN);
+    await r.get('/cfps/?site=CYSN&image=gfa');
+    expect(r.up.calls).toEqual([GFA]);
+    r.advance(2 * MIN);
+    await r.get('/cfps/?site=CYSN&image=gfa');
+    expect(r.up.calls).toEqual([GFA, GFA]);
+  });
+
+  it('keeps the charts apart from the NOTAMs of the same aerodrome', async () => {
+    const r = relayWith(upstream({ [GFA]: () => new Response(list) }));
+    await r.get('/cfps/?site=CYSN&alpha=notam');
+    expect(text(await r.get('/cfps/?site=CYSN&image=gfa'))).toBe(list);
+  });
+
+  it('refuses anything but one four-letter aerodrome, and asks for nothing else', async () => {
+    const r = relayWith();
+    expect((await r.get('/cfps/?site=CYSN&site=CYKF&image=gfa')).status).toBe(400);
+    expect((await r.get('/cfps/?site=../x&image=gfa')).status).toBe(400);
+    expect((await r.get('/cfps/?image=gfa')).status).toBe(400);
+    expect((await r.get('/cfps/?site=CYSN&image=GFA/CLDWX')).status).toBe(404);
+    expect(r.up.calls).toEqual([]);
+  });
+
+  it('passes a failure on as a failure, and keeps nothing from it', async () => {
+    const down = relayWith(upstream({ [GFA]: () => new Response('busy', { status: 503 }) }));
+    expect((await down.get('/cfps/?site=CYSN&image=gfa')).status).toBe(502);
+    const maintenance = relayWith(upstream({ [GFA]: () => new Response('<html>down for maintenance</html>') }));
+    expect((await maintenance.get('/cfps/?site=CYSN&image=gfa')).status).toBe(502);
+    await maintenance.get('/cfps/?site=CYSN&image=gfa');
+    expect(maintenance.up.calls).toEqual([GFA, GFA]);
+  });
+
+  it('draws on the same per-minute budget as NOTAMs', async () => {
+    const answers: Record<string, Answer> = { [GFA]: () => new Response(list) };
+    const ids = Array.from({ length: NOTAM_FETCHES_PER_MINUTE }, (_, i) => `CA${String.fromCharCode(65 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
+    for (const id of ids) answers[`${CFPS}?site=${id}&alpha=notam`] = () => new Response('{"data":[]}');
+    const r = relayWith(upstream(answers));
+    for (const id of ids) await r.get(`/cfps/?site=${id}&alpha=notam`);
+    const refused = await r.get('/cfps/?site=CYSN&image=gfa');
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers['Retry-After'])).toBeGreaterThan(0);
+    r.advance(MIN);
+    expect((await r.get('/cfps/?site=CYSN&image=gfa')).status).toBe(200);
+  });
+});
+
 describe("one station's METAR, for a page that shows a single line", () => {
   const CYTZ = `${AWC_API}/metar?ids=CYTZ&format=json`;
   const cytz = '[{"icaoId":"CYTZ","rawOb":"METAR CYTZ 292000Z 24010KT 15SM FEW040 17/13 A2993","fltCat":"VFR"}]';

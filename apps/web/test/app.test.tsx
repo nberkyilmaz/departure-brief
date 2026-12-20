@@ -122,6 +122,18 @@ describe('the published page', () => {
     await briefed();
   });
 
+  it('skips to the verdict without leaving the briefing', async () => {
+    render(<App />);
+    await briefed();
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to the verdict' }));
+    expect(window.location.hash).toBe('#/brief');
+    expect(document.activeElement?.id).toBe('verdict');
+    // Elsewhere there is no verdict, and the page itself is next.
+    window.location.hash = '#/about';
+    fireEvent.click(await screen.findByRole('link', { name: 'Skip to the page' }));
+    expect(document.activeElement?.id).toBe('main');
+  });
+
   it('finds a field by name, and briefs the flight only when asked', async () => {
     render(<App />);
     await briefed();
@@ -166,6 +178,20 @@ describe('the published page', () => {
     fireEvent.change(within(form).getByRole('combobox', { name: 'To' }), { target: { value: 'EGLL' } });
     expect(form.textContent).toMatch(/no aerodrome in Canada or the US matches “EGLL”/);
     expect((within(form).getByRole('button', { name: /Brief this flight/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('shows a different example in each aerodrome box, so From and To do not read alike', async () => {
+    render(<App />);
+    await briefed();
+    const form = await changeFlight();
+    const example = (name: string) => within(form).getByRole('combobox', { name, hidden: true }).getAttribute('placeholder');
+    expect(['From', 'To', 'Alternate'].map(example)).toEqual(['CYSN or Niagara', 'CYKF or Waterloo', 'CYHM or Hamilton']);
+    // And each finds its field first: one that reports weather comes before a private strip of the same name.
+    const to = within(form).getByRole('combobox', { name: 'To' });
+    for (const [typed, field] of [['Niagara', 'CYSN'], ['Waterloo', 'CYKF'], ['Hamilton', 'CYHM']] as const) {
+      fireEvent.change(to, { target: { value: typed } });
+      expect(within(form).getAllByRole('option')[0]!.textContent).toMatch(new RegExp(`^${field}`));
+    }
   });
 
   it('says whose forecast a field is borrowing, and what it could not see there', async () => {
@@ -469,6 +495,28 @@ describe('when can I go', () => {
     const after = await strip();
     expect(hours(after).findIndex((th) => th.classList.contains('window-current'))).toBe(0);
     expect(within(after).getByText(/This is the time this briefing is for/)).toBeTruthy();
+  });
+
+  it('is one stop for the Tab key, and the arrows go from hour to hour', async () => {
+    render(<App />);
+    await briefed();
+    const s = await strip();
+    const stops = () => [...s.querySelectorAll<HTMLButtonElement>('.window-cell')].filter((b) => b.tabIndex === 0);
+    // The hour being briefed, in the first row; the other thirty-five are reached by the arrows.
+    expect(stops()).toEqual([departureCells(s)[3]]);
+    departureCells(s)[3]!.focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(departureCells(s)[4]);
+    expect(departureCells(s)[4]!.getAttribute('aria-pressed')).toBe('true');
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 05:00Z/);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement!.getAttribute('aria-label')).toMatch(/^Leave \d\d:00, along the way/);
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 12:00Z/);
+    // Past the end it stays at the end.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(s.querySelector('.window-detail')!.textContent).toMatch(/· 12:00Z/);
+    expect(stops()).toHaveLength(1);
   });
 });
 

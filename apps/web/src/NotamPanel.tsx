@@ -30,6 +30,24 @@ function Cited({ text, span }: { text: string; span: string | null }) {
   );
 }
 
+/** How much of a NOTAM's own text its row shows, where reading the rest is one tap away. */
+const ROW_CHARS = 140;
+
+/**
+ * The line a NOTAM's row shows: the plain-words reading where a model made
+ * one, otherwise the NOTAM's own text. The ones nothing sorted are left to
+ * the pilot to read, so they are given whole; any other long one is cut at a
+ * word and says so, rather than stopping mid-word as if that were the end.
+ */
+export function rowText(n: NotamItem): string {
+  if (n.assessment) return n.assessment.result.plain_text;
+  const text = (n.text ?? '').replace(/\s+/g, ' ').trim();
+  if (n.rank === 'not-assessed' || text.length <= ROW_CHARS) return text;
+  const cut = text.slice(0, ROW_CHARS);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > ROW_CHARS / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '')}…`;
+}
+
 function Item({ n }: { n: NotamItem }) {
   const [open, setOpen] = useState(n.rank === 'critical' || n.rank === 'unverified');
   const meaning = n.qcodeMeaning ? [n.qcodeMeaning.subject, n.qcodeMeaning.condition].filter(Boolean).join(' — ') : n.qcode;
@@ -38,7 +56,7 @@ function Item({ n }: { n: NotamItem }) {
       <button className="row notam-row" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="notam-id">{n.id ?? '—'}</span>
         <span className="notam-meaning">{meaning ?? ''}</span>
-        <span className="notam-summary">{n.assessment ? n.assessment.result.plain_text : (n.text ?? '').replace(/\s+/g, ' ').slice(0, 140)}</span>
+        <span className="notam-summary">{rowText(n)}</span>
       </button>
       {open && (
         <div className="detail">

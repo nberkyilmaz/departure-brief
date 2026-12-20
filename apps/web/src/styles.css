@@ -73,9 +73,9 @@
 /*
  * A briefing at five in the morning, or in a dark hangar: the same chart
  * printed dark, as the map is. The meaning colours are lifted only enough
- * to hold their contrast.
+ * to hold their contrast. On screen only: on paper ink goes on white.
  */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #14181d;
     --surface: #1b2128;
@@ -108,6 +108,10 @@
 }
 
 body { margin: 0; }
+
+/* No heading ends on one word by itself, and no paragraph on one short word: "Seven things to look / at." reads as a mistake. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, figcaption, summary { text-wrap: pretty; }
 
 /*
  * The warning, on every page, said once and plainly under the masthead in
@@ -513,7 +517,7 @@ summary:focus-visible,
  * The meaning colours are light in the dark palette, so anything that sits
  * on top of one of them takes dark text rather than white.
  */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .verdict, .badge { color: #15151a; }
   .night { background: var(--surface-sunk); color: var(--fg); }
 }
@@ -542,11 +546,17 @@ summary:focus-visible,
   z-index: 20;
 }
 .skip:focus { left: 0; top: 0; }
+/* Where the skip link lands: focus moves there so the next Tab carries on from it, but the page needs no ring round it. */
+#main:focus, #verdict:focus { outline: none; }
 
 /*
  * On paper, for a kneeboard. The form and the navigation are of no use
  * there; the disclaimer, the verdict, the findings and the reports behind
- * them are the whole point, so every collapsed section is opened.
+ * them are the whole point. Nothing opens on paper, so a section that only
+ * hides more detail prints as it stands on screen: open, under its heading,
+ * or not at all, rather than as a heading with nothing under it. Open one
+ * before printing to have it on paper. A heading that says something by
+ * itself, such as a count or a station's line, prints either way.
  */
 @media print {
   :root { --bg: #fff; --surface: #fff; --surface-sunk: #f4f4f0; --fg: #000; --muted: #444; --line: #bbb; }
@@ -554,12 +564,18 @@ summary:focus-visible,
   .masthead { background: none; color: #000; }
   .masthead-inner { padding: 0 0 var(--s3); }
   .disclaimer { color: #000; border: 2px solid #000; font-style: normal; font-weight: 600; }
-  details { display: block; }
-  details > summary { display: none; }
-  .finding .detail, .met > *, details > * { display: block !important; }
-  .field-card, .notam-group, .diff, fieldset { break-inside: avoid; box-shadow: none; }
+  .met:not([open]), .runway-reading:not([open]), .inputs-used:not([open]) { display: none; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .field-card, .diff, fieldset, .finding, .notam, .along-row, .side-chart, .fuel, .navlog-table tr, footer { break-inside: avoid; box-shadow: none; }
+  h2, h3, h4, summary, .side .explain { break-after: avoid; }
   main { max-width: none; padding: 0; }
   a[href^='#'] { text-decoration: none; color: inherit; }
+  /* The map and the side view draw themselves for the page just before printing (print.ts); these fit what is left over. */
+  .route-map-canvas { zoom: var(--print-zoom, 1); width: var(--print-width, auto); margin-inline: auto; }
+  .maplibregl-ctrl-top-right, .route-map-hint { display: none; }
+  .side-scroll, .table-scroll { overflow: visible; }
+  .side-axis, .side-plot { flex: var(--share) 1 0; min-width: 0; width: auto; height: auto; }
 }
 
 /* The nav log, laid out the way a pilot lays one out. */
@@ -656,7 +672,7 @@ summary:focus-visible,
 .nav-attention.alert { background: var(--nogo); }
 .nav-attention:hover { opacity: 0.85; }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .category, .nav-attention { color: #15151a; }
   .category.forecast { color: var(--fg); }
 }
@@ -682,7 +698,7 @@ summary:focus-visible,
 .age.stale { background: var(--marginal); }
 .age.old { background: var(--nogo); }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .age { color: #15151a; }
 }
 
@@ -950,7 +966,7 @@ main .page-head h2 { display: block; margin: var(--s1) 0 0; font-size: clamp(1.7
 .wx-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
 /* Two lines at most on a phone, until the map is first moved and it folds away. */
 .wx-map .maplibregl-ctrl-attrib-inner { font-size: 11px; line-height: 1.35; }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .wx-map .maplibregl-ctrl-group { background: var(--surface); }
   .wx-map .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
   .wx-map .maplibregl-ctrl-icon { filter: invert(1); }
@@ -961,12 +977,12 @@ main .page-head h2 { display: block; margin: var(--s1) 0 0; font-size: clamp(1.7
 
 /* The count of what wants reading sits in the navigation, and has to win over the plain links' colour. */
 .nav a.nav-attention { color: #fff; border: 0; margin-bottom: 0; padding: 0.2rem 0.55rem; font-size: 0.78rem; }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .nav a.nav-attention { color: #15151a; }
 }
 
 @media print {
-  .limits-line a, .wx-card { display: none !important; }
+  .limits-change, .wx-card { display: none !important; }
 }
 
 @media (max-width: 40rem) {
@@ -986,7 +1002,8 @@ main .page-head h2 { display: block; margin: var(--s1) 0 0; font-size: clamp(1.7
 }
 .plan-card h2 { margin: 0 0 var(--s3); font-size: 1.35rem; }
 .plan-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: var(--s3); }
-.plan-form input { box-sizing: border-box; width: 100%; min-width: 0; height: 3rem; font-size: 1.05rem; }
+.plan-form input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-width: 0; height: 3rem; font-size: 1.05rem; }
+.plan-form label.check input[type='checkbox'] { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; flex: none; }
 .plan-form .aerodrome > label,
 .plan-when { font-size: 0.9rem; font-weight: 600; color: var(--fg); }
 .plan-when { margin-top: var(--s3); max-width: 22rem; }
@@ -1279,6 +1296,22 @@ main .page-head h2 { display: block; margin: var(--s1) 0 0; font-size: clamp(1.7
 .along-more > summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 0.3rem 0; }
 .along-more > .along-list { margin-top: var(--s1); }
 
+/* The area forecast: NAV CANADA's charts as they draw them, two to a row where there is room. */
+.gfa { margin: 0 0 var(--s4); }
+.gfa h3 { font-size: 0.95rem; margin: 0 0 0.2rem; }
+.gfa .explain { margin: 0 0 var(--s2); }
+.gfa-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--s3); }
+.gfa-chart { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.gfa-chart a { display: block; background: #fff; }
+.gfa-chart img { display: block; width: 100%; height: auto; }
+.gfa-chart figcaption { padding: var(--s2) var(--s3); font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
+.gfa-chart figcaption b { color: var(--fg); }
+@media print {
+  /* A heading and a line at the foot of one page with the charts on the next is no use; two regions' charts still fit on one page. */
+  .gfa { break-inside: avoid; }
+  .gfa-chart { break-inside: avoid; box-shadow: none; }
+}
+
 /* Nothing on a phone may be wider than the phone. */
 @media (max-width: 40rem) {
   .plan-card { padding: var(--s3) var(--s4) var(--s4); }
@@ -1331,6 +1364,8 @@ button.window-cell.ifr { background: var(--ifr); }
 button.window-cell.lifr { background: var(--lifr); }
 button.window-cell.none { background: transparent; color: var(--muted); border: 1px dashed var(--line-strong); }
 button.window-cell[aria-pressed='true'] { outline: 2px solid var(--fg); outline-offset: 1px; }
+/* The hour picked is outlined in every row; the row the keys are in is ringed inside, dark then white, to show on any colour. */
+button.window-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 4px #fff; }
 .window-cell.alert::after, .window-cell.caution::after, .window-key.alert::after, .window-key.caution::after {
   content: ''; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%;
   box-shadow: 0 0 0 1.5px var(--surface);
@@ -1354,7 +1389,7 @@ button.window-cell[aria-pressed='true'] { outline: 2px solid var(--fg); outline-
 .window-detail ul { margin: var(--s1) 0 var(--s2); padding-left: 1.1rem; }
 .window-detail li { margin: 0.15rem 0; }
 .window-when { margin: 0; }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   button.window-cell:not(.none), .window-key:not(.none) { color: #15151a; }
 }
 @media (max-width: 40rem) {
