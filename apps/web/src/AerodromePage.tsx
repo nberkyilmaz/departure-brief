@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AerodromeReport, LocalEngine } from './engine.js';
 import { FindingList } from './BriefingView.js';
 import { variationText } from './NavLogPage.js';
+import { PageHead } from './PageHead.js';
 import { aerodromeHref } from './router.js';
 import { hhmmZ, local } from './time.js';
 
@@ -21,7 +22,7 @@ import { hhmmZ, local } from './time.js';
 function Missing({ id, kind, aerodromes }: { id: string; kind: 'malformed' | 'unknown'; aerodromes: readonly { id: string; name: string }[] }) {
   return (
     <section className="aerodrome-page">
-      <h2>{id || 'No aerodrome given'}</h2>
+      <PageHead eyebrow="Aerodrome" title={id || 'No aerodrome given'} />
       {kind === 'malformed' ? (
         <p className="error">“{id}” is not an aerodrome identifier. They are three or four letters or digits — CYSN, CYKF, KIAG.</p>
       ) : (
@@ -277,69 +278,106 @@ export function AerodromePage({ id, engine, crosswindLimitKt }: { id: string; en
 
   return (
     <section className="aerodrome-page">
-      <h2>
-        {report.category && <span className={`category ${report.category.toLowerCase()}`}>{report.category}</span>}
-        {report.forecastCategory && report.forecastCategory !== report.category && (
-          <span className={`category forecast ${report.forecastCategory.toLowerCase()}`}>{report.forecastCategory} forecast</span>
+      <PageHead
+        eyebrow={[a.city, a.state, a.country].filter(Boolean).join(', ') || 'Aerodrome'}
+        title={
+          <>
+            {a.icaoId ?? a.faaId} <span className="page-head-name">{a.name}</span>
+          </>
+        }
+        aside={
+          <div className="aerodrome-categories">
+            {report.category && (
+              <span className={`category ${report.category.toLowerCase()}`} title={o?.source === 'nearby' ? `Observed at ${o.station}` : 'Observed'}>
+                {report.category}
+              </span>
+            )}
+            {report.forecastCategory && report.forecastCategory !== report.category && (
+              <span className={`category forecast ${report.forecastCategory.toLowerCase()}`}>{report.forecastCategory} forecast</span>
+            )}
+          </div>
+        }
+      >
+        <p>
+          {a.elevation !== null ? `${a.elevation.toLocaleString('en')} ft · ` : ''}
+          {a.lat.toFixed(3)}, {a.lon.toFixed(3)} · as of <b>{hhmmZ(report.at)}</b> <small>({local(report.at)} local)</small>
+          {report.night ? ' · night' : ''}
+        </p>
+      </PageHead>
+
+      <div className="aerodrome-sheets">
+        <section className="sheet">
+          <h3 className="sheet-title">{o ? (o.source === 'nearby' ? `Nearest observation — ${o.station}, ${Math.round(o.distance)} nm` : 'Observation') : 'Observation'}</h3>
+          {o ? <DecodedReport report={report} /> : <p className="field-note">No observation within {60} nm of this field.</p>}
+        </section>
+
+        {report.forecast && (
+          <section className="sheet">
+            <h3 className="sheet-title">
+              Forecast{report.forecast.source === 'nearby' ? ` — ${report.forecast.station}, ${Math.round(report.forecast.distance)} nm` : ''}
+            </h3>
+            <pre className="raw">{report.forecast.resolved.raw}</pre>
+          </section>
         )}
-        {a.icaoId ?? a.faaId} <span className="meta">{a.name}</span>
-      </h2>
-      <p className="explain">
-        {[a.city, a.state, a.country].filter(Boolean).join(', ')}
-        {a.elevation !== null ? ` · ${a.elevation.toLocaleString('en')} ft` : ''} · {a.lat.toFixed(3)}, {a.lon.toFixed(3)} · as of <b>{hhmmZ(report.at)}</b>{' '}
-        <small>({local(report.at)} local)</small>
-        {report.night ? ' · night' : ''}
-      </p>
 
-      {o ? (
-        <>
-          <h3>{o.source === 'nearby' ? `Nearest observation — ${o.station}, ${Math.round(o.distance)} nm` : 'Observation'}</h3>
-          <DecodedReport report={report} />
-        </>
-      ) : (
-        <p className="field-note">No observation within {60} nm of this field.</p>
-      )}
+        <section className="sheet">
+          <h3 className="sheet-title">What that means against your minimums</h3>
+          <FindingList findings={report.findings} />
+        </section>
 
-      {report.forecast && (
-        <>
-          <h3>
-            Forecast{report.forecast.source === 'nearby' ? ` — ${report.forecast.station}, ${Math.round(report.forecast.distance)} nm` : ''}
-          </h3>
-          <pre className="raw">{report.forecast.resolved.raw}</pre>
-        </>
-      )}
+        <section className="sheet">
+          <h3 className="sheet-title">Wind on the runways</h3>
+          <RunwayWinds report={report} limitKt={crosswindLimitKt} />
+        </section>
 
-      <h3>What that means against your minimums</h3>
-      <FindingList findings={report.findings} />
+        <section className="sheet">
+          <h3 className="sheet-title">Runways</h3>
+          <Runways report={report} />
+        </section>
 
-      <h3>Daylight</h3>
-      <p className="explain">
-        {dawn ? `First light ${hhmmZ(dawn)}` : 'No first light today'} · {dusk ? `last light ${hhmmZ(dusk)}` : 'no last light today'}
-        {report.daylight.sunrise ? ` · sunrise ${hhmmZ(report.daylight.sunrise)}` : ''}
-        {report.daylight.sunset ? ` · sunset ${hhmmZ(report.daylight.sunset)}` : ''}
-      </p>
-
-      <h3>Wind on the runways</h3>
-      <RunwayWinds report={report} limitKt={crosswindLimitKt} />
-
-      <h3>Runways</h3>
-      <Runways report={report} />
-
-      <h3>Nearby fields</h3>
-      {/* The ones that report the weather first: at four in the morning that is how a pilot finds the field that is awake. */}
-      {reporting.length > 0 ? (
-        <ul className="nearby">{reporting.map(nearbyRow)}</ul>
-      ) : (
-        <p className="field-note">None of the nearest fields reports the weather.</p>
-      )}
-      {quiet.length > 0 && (
-        <details className="nearby-quiet">
-          <summary>
-            {quiet.length} more nearby that {quiet.length === 1 ? 'does' : 'do'} not report
-          </summary>
-          <ul className="nearby">{quiet.map(nearbyRow)}</ul>
-        </details>
-      )}
+        <section className="sheet">
+          <h3 className="sheet-title">Daylight</h3>
+          <dl className="daylight">
+            <div>
+              <dt>First light</dt>
+              <dd>{dawn ? hhmmZ(dawn) : 'none today'}</dd>
+            </div>
+            {report.daylight.sunrise && (
+              <div>
+                <dt>Sunrise</dt>
+                <dd>{hhmmZ(report.daylight.sunrise)}</dd>
+              </div>
+            )}
+            {report.daylight.sunset && (
+              <div>
+                <dt>Sunset</dt>
+                <dd>{hhmmZ(report.daylight.sunset)}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Last light</dt>
+              <dd>{dusk ? hhmmZ(dusk) : 'none today'}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="sheet">
+          <h3 className="sheet-title">Nearby fields</h3>
+          {/* The ones that report the weather first: at four in the morning that is how a pilot finds the field that is awake. */}
+          {reporting.length > 0 ? (
+            <ul className="nearby">{reporting.map(nearbyRow)}</ul>
+          ) : (
+            <p className="field-note">None of the nearest fields reports the weather.</p>
+          )}
+          {quiet.length > 0 && (
+            <details className="nearby-quiet">
+              <summary>
+                {quiet.length} more nearby that {quiet.length === 1 ? 'does' : 'do'} not report
+              </summary>
+              <ul className="nearby">{quiet.map(nearbyRow)}</ul>
+            </details>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

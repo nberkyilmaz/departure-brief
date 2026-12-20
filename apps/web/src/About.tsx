@@ -5,12 +5,13 @@
  */
 import type { Aerodrome, WeatherSource } from './engine.js';
 import { recordedWhen, weatherAge } from './WeatherNote.js';
+import { PageHead } from './PageHead.js';
 
 export function About({ weather, aerodromes }: { weather: WeatherSource | null; aerodromes: readonly Aerodrome[] }) {
   const live = weather?.mode === 'live';
   return (
     <section className="about" id="about">
-      <h2>What this is</h2>
+      <PageHead eyebrow="How it works" title="What this is" />
       <p className="lede">
         Departure Brief puts in front of a pilot everything they would look at before a flight, in one place, with the report behind every line. It decodes the raw
         products, resolves them to each point along the route, and every reporting station beside it, at the time the aircraft will actually be there, and compares them against that pilot's own
@@ -119,8 +120,8 @@ export function About({ weather, aerodromes }: { weather: WeatherSource | null; 
           <span className="l">handbook figures that passed verification were correct; 22 more went to a review queue</span>
         </div>
         <div>
-          <span className="n">653</span>
-          <span className="l">tests, run on every push against a real PostGIS database</span>
+          <span className="n">1,400+</span>
+          <span className="l">tests, run on every push, the database ones against a real PostGIS</span>
         </div>
       </div>
       <p className="hint">

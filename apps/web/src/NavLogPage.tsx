@@ -1,3 +1,4 @@
+import { PageHead } from './PageHead.js';
 import { hrefFor } from './router.js';
 import { measuredWords } from './summary.js';
 import type { CruiseCellRef, FuelPlan, NavLog, NavLogHandbook, NavLogLeg, StoredBriefing } from './types.js';
@@ -193,21 +194,26 @@ export function NavLogPage({ briefing }: { briefing: StoredBriefing | null }) {
   if (!briefing || !log) {
     return (
       <section className="navlog-page">
-        <h2>Nav log</h2>
-        <p className="field-note">Nothing yet. Brief a flight and its legs will be worked out here.</p>
+        <PageHead eyebrow="Your flight" title="Nav log">
+          <p>
+            Nothing yet. <a href={hrefFor({ name: 'brief' })}>Brief a flight</a> and its legs will be worked out here: course, wind, heading, groundspeed,
+            time and fuel.
+          </p>
+        </PageHead>
       </section>
     );
   }
 
   return (
     <section className="navlog-page">
-      <h2>Nav log</h2>
-      <p className="explain">
+      <PageHead eyebrow={[briefing.document.plan.departure, ...briefing.document.plan.route, briefing.document.plan.destination].join(' → ')} title="Nav log">
+        <p>
         {log.tas} kt true at {log.altitudeFt.toLocaleString('en')} ft{log.rpm !== null ? `, ${log.rpm} RPM` : ''}. Each leg uses the wind where it ends, forecast in Canada and measured by the nearest balloon in the US, and
         the variation where it begins, from NOAA&apos;s World Magnetic Model for the day you fly.
-      </p>
+        </p>
+      </PageHead>
 
-      <div className="table-scroll">
+      <div className="table-scroll sheet">
         <table className="wb-table navlog-table">
           <thead>
             <tr>
@@ -280,8 +286,12 @@ export function NavLogPage({ briefing }: { briefing: StoredBriefing | null }) {
           </p>
         ))}
 
-      <h3>Fuel</h3>
-      <Fuel plan={briefing.document.fuel} gph={log.fuelGph} />
+      <section className="sheet fuel-sheet" aria-labelledby="fuel-title">
+        <h3 id="fuel-title" className="sheet-title">
+          Fuel
+        </h3>
+        <Fuel plan={briefing.document.fuel} gph={log.fuelGph} />
+      </section>
     </section>
   );
 }

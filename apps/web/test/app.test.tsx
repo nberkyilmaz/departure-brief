@@ -196,6 +196,17 @@ describe('the published page', () => {
       // Every check behind it, one tap away.
       expect(c.querySelector('details.met summary')!.textContent).toMatch(/Every check here, with its report \(\d+\)/);
     }
+    // The takeoff, and each landing, drawn against the runway: the handbook's distance, your margin on top, what is left.
+    const bars = cards.map((c) => c.querySelector('.runway-bar'));
+    expect(bars[0]!.querySelector('.runway-bar-head')!.textContent).toMatch(/^Takeoff, runway \d{2}[LRC]?[\d,]+ ft of [\d,]+ ft$/);
+    expect(bars[1]!.querySelector('.runway-bar-head')!.textContent).toMatch(/^Landing, runway /);
+    for (const [i, bar] of bars.entries()) {
+      if (!bar) continue;
+      expect(bar.querySelector('.runway-bar-note')!.textContent).toMatch(/^[\d,]+ ft by the handbook(, plus your \d+%)?; [\d,]+ ft (to spare|short)/);
+      expect(bar.querySelector('[role="img"]')!.getAttribute('aria-label')).toMatch(/runway \w+: [\d,]+ ft needed of [\d,]+ ft$/);
+      // The bar says it, so the line above does not say it again.
+      expect([...cards[i]!.querySelectorAll('.field-lines dt')].map((d) => d.textContent)).not.toContain(i === 0 ? 'Takeoff' : 'Landing');
+    }
     // The legs, from the nav log's own numbers.
     expect(cards[1]!.querySelector('.field-role')!.textContent).toMatch(/Destination · \d+ nm/);
     // Engine internals are not in the reader's way.
@@ -229,13 +240,13 @@ describe('moving around it', () => {
     render(<App />);
     await briefed();
 
-    go(/^The reports$/i);
+    go(/^Reports$/i);
 
     expect(await screen.findByRole('heading', { level: 2, name: /The reports/i })).toBeTruthy();
     // It opens on the reports this briefing cited: what somebody arriving from a briefing came to check.
     const cited = document.querySelectorAll('.held').length;
     expect(cited).toBeGreaterThan(0);
-    expect(document.querySelector('.reports-page .explain')!.textContent).toMatch(/^The reports your briefing was judged on/);
+    expect(document.querySelector('.reports-page .page-lede')!.textContent).toMatch(/^The reports your briefing was judged on/);
 
     // Opening one shows the report itself, not a summary of it, and the name the findings cite it by.
     fireEvent.click(document.querySelector('.held-row') as HTMLButtonElement);
@@ -320,7 +331,7 @@ describe('moving around it', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: /What this is/i })).toBeTruthy();
     const current = [...document.querySelectorAll('.nav a[aria-current="page"]')].map((a) => a.textContent);
-    expect(current).toEqual(['How this works']);
+    expect(current).toEqual(['How it works']);
 
     // An address that names nothing lands on the way in, not on a blank.
     window.location.hash = '#/nonsense';
