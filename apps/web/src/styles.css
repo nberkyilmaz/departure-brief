@@ -1221,6 +1221,8 @@ summary:focus-visible,
 .gfa-chart figcaption { padding: var(--s2) var(--s3); font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
 .gfa-chart figcaption b { color: var(--fg); }
 @media print {
+  /* A heading and a line at the foot of one page with the charts on the next is no use; two regions' charts still fit on one page. */
+  .gfa { break-inside: avoid; }
   .gfa-chart { break-inside: avoid; box-shadow: none; }
 }
 
