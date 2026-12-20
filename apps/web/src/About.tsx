@@ -50,8 +50,8 @@ export function About({ weather, aerodromes }: { weather: WeatherSource | null; 
               reports and keeps the latest copy, and this page reads that copy. However many people open it, the services are asked once per product per
               window. The relay does not read the reports — the page does, with the same code the server uses. {aerodromes.length.toLocaleString('en')}{' '}
               aerodromes are carried, every aeroplane field in both countries, and each field's runways are fetched only when it is asked about. NOTAMs
-              come from NAV CANADA, so an American field's are not here yet and the briefing says so; they are ranked by deterministic rules only, since
-              no model runs in a browser.
+              come from NAV CANADA, so an American field's are not here yet and the briefing says so. Fixed rules set aside the ones that plainly do or do
+              not touch the flight; the rest are shown in full, for you to read.
             </p>
           ) : (
             <p className="hint">

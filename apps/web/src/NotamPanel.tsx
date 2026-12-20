@@ -6,7 +6,7 @@ const TITLE: Record<NotamRank, string> = {
   critical: 'Critical for this flight',
   advisory: 'Advisory',
   unverified: 'Model answer could not be verified',
-  'not-assessed': 'In scope, not ranked (no model configured)',
+  'not-assessed': 'Not sorted, so read each one',
   irrelevant: 'Judged irrelevant to this flight',
   'out-of-scope': 'Outside the flight window or area',
 };
@@ -54,7 +54,7 @@ function Item({ n }: { n: NotamItem }) {
           )}
           {n.rule && (
             <p className="model">
-              <b>{n.rule.relevance}</b> by rule — {n.rule.reason} <small>(no model involved)</small>
+              <b>{n.rule.relevance}</b> by rule — {n.rule.reason}
             </p>
           )}
           {n.assessmentError && <p className="bad">{n.assessmentError}</p>}
@@ -75,11 +75,13 @@ export function NotamPanel({ doc }: { doc: NotamDocument }) {
   return (
     <section className="notams">
       <h2>
-        NOTAMs <span className="meta">{doc.sites.join(', ')} · {doc.items.length} total · {doc.model ? `ranked by ${doc.model}` : 'not ranked — no model configured'}</span>
+        NOTAMs <span className="meta">{doc.sites.join(', ')} · {doc.items.length} total{doc.model ? ` · ranked by ${doc.model}` : ''}</span>
       </h2>
       <p className="explain">
-        Every NOTAM the sources returned is here. Ranking and grouping change the order and what is expanded, never what is shown. A model
-        answer is only trusted when the text it cites is really in the NOTAM.
+        Every NOTAM the sources returned is here. Grouping changes the order and what is open, never what is shown.{' '}
+        {doc.model
+          ? 'A model answer is only trusted when the text it cites is really in the NOTAM.'
+          : 'Fixed rules sort out the ones that plainly do or do not touch this flight; the rest are left for you to read, in full.'}
       </p>
       {doc.fetchErrors.map((e) => (
         <p key={e.site} className="error">
