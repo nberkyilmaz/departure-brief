@@ -126,6 +126,16 @@ briefing without its map and side view.
   refreshes old is named in the note at the top, with its age. GitHub
   pauses scheduled workflows after sixty days without activity in the
   repository; turn it back on from the Actions tab.
+- **Is briefed against every night.** The Canary workflow loads the page's
+  own engine in Node, fills it from the relay the way a browser does, and
+  briefs about sixty real flights over that night's weather, with the field
+  page for each aerodrome. It fails on any exception, on a citation that
+  points outside its report, or when the decoders stop reading a share of
+  the METAR and TAF groups they normally read, and its summary lists what
+  it found. Its NOTAM requests are paced to a third of the relay's budget.
+  To brief one day's random flights again, run it from the Actions tab with
+  that day as the seed, or on a laptop:
+  `RELAY=https://… npx tsx apps/web/scripts/canary.ts --seed 2026-12-20`.
 - **Answers only the pages named** in `ALLOWED_ORIGINS` in `wrangler.toml`.
   Add the custom domain there if one is ever attached.
 

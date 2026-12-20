@@ -1,0 +1,48 @@
+# Brief real flights over tonight's live weather, with the page's own code.
+#
+# The tests replay recorded reports, so they cannot see the one that arrived
+# this morning in a shape nobody had met. Once a night this loads the page's
+# engine in Node and fills it from the relay as a visitor's browser does,
+# then decodes every METAR and TAF it holds, briefs a fixed list of flights
+# across both countries and as many again picked by the date, and opens each
+# field's page. Any exception, or a briefing that cites what is not in its
+# report, fails the run, and a failed scheduled run is how GitHub tells
+# whoever last changed this schedule. The run's summary says what it did.
+#
+# It asks NAV CANADA for NOTAMs through the relay at a third of the rate the
+# relay allows itself, so a visitor at the same moment still gets theirs.
+
+name: Canary
+
+on:
+  schedule:
+    # 02:41 in Ontario, when nobody is planning a flight.
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: The day whose random flights to brief again, as YYYY-MM-DD
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - run: npm ci
+
+      - name: Brief over the live weather
+        env:
+          RELAY: ${{ vars.RELAY_URL }}
+          SEED: ${{ inputs.seed }}
+        run: npx tsx apps/web/scripts/canary.ts ${SEED:+--seed "$SEED"}
