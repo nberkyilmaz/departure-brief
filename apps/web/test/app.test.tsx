@@ -433,10 +433,11 @@ describe('moving around it', () => {
     expect(await screen.findByRole('region', { name: /Map of reporting stations/i }, { timeout: 10_000 })).toBeTruthy();
     const legend = screen.getByRole('list', { name: /Flight categories/i });
     const counts = [...legend.querySelectorAll('li')].map((li) => Number(li.querySelector('.muted')?.textContent));
-    expect(counts).toHaveLength(4);
     // The recorded snapshot is a real night in September: most of the country was reporting VFR.
     expect(counts[0]).toBeGreaterThan(100);
-    expect(document.querySelector('.wx-head')?.textContent).toMatch(/\d+ stations/);
+    // Every dot on the map is in the legend, the grey ones too.
+    const stations = Number(/(\d+) stations/.exec(document.querySelector('.wx-head')?.textContent ?? '')?.[1]);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(stations);
   });
 
   it("does not tell a first-time visitor that somebody else's field is theirs", () => {

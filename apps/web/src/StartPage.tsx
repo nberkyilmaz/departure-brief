@@ -114,6 +114,13 @@ export function StartPage({ engine, weather, home }: { engine: LocalEngine | nul
                 {c} <span className="muted">{counts.get(c) ?? 0}</span>
               </li>
             ))}
+            {/* A grey dot is a station whose report does not say enough to classify; without this line nothing on the page says so. */}
+            {(counts.get('unclassified') ?? 0) > 0 && (
+              <li>
+                <span className="dot" aria-hidden="true" />
+                unclassified <span className="muted">{counts.get('unclassified')}</span>
+              </li>
+            )}
           </ul>
         </div>
         {engine ? (
